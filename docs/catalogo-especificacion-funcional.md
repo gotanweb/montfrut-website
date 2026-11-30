@@ -216,7 +216,7 @@ Los estados locales no equivalen a publicación ni aprobación integral en naveg
 **Para agregar o modificar un producto, todos sus datos comerciales y textos en ambos idiomas deben administrarse desde `catalog/js/products.js`.**
 
 - Cada producto incluye `translations: { en: {...}, es: {...} }`. Ambos idiomas requieren `name`, `shortDescription`, `longDescription`, `ingredients` (textos completos) y `flavorNotes` (array de notas). No mantener copias comerciales en los antiguos campos de primer nivel ni en un diccionario externo por ID.
-- Fuera de `translations` permanecen `id`, `status`, `variants`, `category`, `flavor`, `price`, `image`, `galleryImages`, `allergyTags`, `isBestSeller` e `isSpecialCollection`. Sus valores e identificadores son independientes del idioma; las variantes conservan `label: { en, es }` para grupos y opciones.
+- Fuera de `translations` permanecen `id`, `status`, `variants`, `category`, `flavor`, `price`, `image`, `galleryImages`, `allergyTags`, `isBestSeller` e `isSpecialCollection`. Desde CAT-PROD-001 se admite además `flavors` opcional para pertenencias múltiples. Sus valores e identificadores son independientes del idioma; las variantes conservan `label: { en, es }` para grupos y opciones.
 - Categorías, sabores y alérgenos conservan sus claves canónicas. Desde CAT-IMP-005C las etiquetas de categorías y sabores se obtienen de `catalogTaxonomy` en `products.js`; los alérgenos siguen usando el diccionario general de `translations.js`, sin arrays separados por idioma. La vista de `localizedProduct()` traduce estas etiquetas sin alterar el registro original.
 - `localizedProduct(product, language)` usa el idioma activo cuando no se indica uno, lee los textos del producto y aplica fallback inglés por campo cuando una traducción está ausente o es nula. El fallback no sustituye la obligación de completar y revisar ambos idiomas. La vista no modifica el producto original ni sus IDs.
 - Para incorporar un producto de temporada: asignar un ID nuevo y estable; completar todos los campos independientes y las cinco propiedades en ambos idiomas; reutilizar categorías, sabores y alérgenos existentes; verificar rutas de imágenes, importes USD, disponibilidad y variantes; comprobar tarjetas, búsqueda bilingüe, Details y mensajes de consulta en ES/EN. No hace falta añadir una entrada a otro diccionario comercial. Al retirar un producto, no reutilizar su ID: las selecciones guardadas se reconcilian mediante ese identificador.
@@ -225,8 +225,9 @@ Los estados locales no equivalen a publicación ni aprobación integral en naveg
 
 ## 15. Taxonomía y filtros automáticos — CAT-IMP-005C
 
-- `catalog/js/products.js` es la única fuente de categorías y sabores: `catalogTaxonomy = { categories: [...], flavors: [...] }`. Cada definición tiene `value` (identificador estable, no traducido) y `label: { en, es }` (etiquetas comerciales completas). El orden del array determina el de los filtros. Los diez valores existentes y sus traducciones se conservan exactamente; no se agregan IDs alternativos ni etiquetas duplicadas dentro de cada producto.
+- `catalog/js/products.js` es la única fuente de categorías y sabores: `catalogTaxonomy = { categories: [...], flavors: [...] }`. Cada definición tiene `value` (identificador estable, no traducido) y `label: { en, es }` (etiquetas comerciales completas). El orden del array determina el de los filtros. CAT-IMP-005C conservó los diez valores originales; CAT-PROD-001 actualiza esas definiciones para los doce productos reales. No se agregan IDs alternativos ni etiquetas duplicadas dentro de cada producto.
 - Los productos siguen referenciando `category` y `flavor` por su `value` exacto, respetando mayúsculas y espacios. Cambiar una etiqueta no cambia el identificador. No renombrar identificadores existentes como parte de una traducción. Ingredientes, alérgenos, precios, variantes, fotografías y demás datos comerciales mantienen sus contratos anteriores.
+- Desde CAT-PROD-001, `flavors` puede agregar varios valores existentes de taxonomía. Filtros, búsqueda ES/EN y contadores usan la unión de `flavor` y `flavors`, sin duplicados. Sin ese array se conserva el comportamiento anterior. Los filtros de sabor se combinan por OR y un producto se muestra una sola vez; los contadores cuentan productos, no variedades ni piezas.
 - Escritorio y móvil generan las mismas opciones declaradas que tengan al menos un producto. Las definiciones sin productos no muestran filtros. Cada contador representa el catálogo completo, sin depender de búsqueda u otros filtros e incluyendo los estados `available`, `unavailable` y `coming-soon`. Un catálogo vacío inicializa sin opciones ni productos ficticios.
 - `activeCategories` y `activeFlavors` mantienen la única fuente de selección. Los controles se actualizan en su sitio, con un listener delegado por grupo; idioma, búsqueda, ordenamiento y cambios de tamaño no borran selecciones válidas ni reconstruyen los inputs existentes. Al retirar el último producto o la definición de una opción activa, se retira ese valor del filtro activo para no dejar un filtro invisible. Si desaparece el control enfocado, el foco pasa a una opción restante de su grupo o a su encabezado.
 - `localizedProduct()` y los filtros consultan las etiquetas de la taxonomía; `translations.js` conserva la traducción de interfaz y de alérgenos. Las opciones dinámicas quedan fuera de la captura de textos estáticos. La búsqueda reconoce las etiquetas ES/EN de categorías y sabores, además de los textos comerciales bilingües existentes.
@@ -274,3 +275,52 @@ No se requiere modificar HTML, CSS, `scripts.js` ni `translations.js` para estas
 - Configurar/verificar en Hostinger, con autorización posterior, HTTPS, dominio preferido sin www y redirección permanente del alias www, DirectorioIndex y ausencia de reglas que transformen `/catalog/en/` en la versión española. Las variantes `index.html` ya declaran canonical de directorio; verificar HTTP 200, MIME y caché al desplegar. No se modificó configuración remota ni se creó una regla de servidor basada en supuestos.
 - En Search Console verificar propiedad, sitemap y ambas URLs, canonical declarado/elegido y renderizado. Revisar JSON-LD con Schema.org Validator y la herramienta de resultados enriquecidos, además de vistas previas sociales. Inspeccionar los límites del rastreo antes de habilitar producción; el Catálogo continúa sin autorización de publicación.
 - Limitaciones actuales: HTTP local y generador comprobados sin navegador; DOM, Bootstrap, History API, Analytics y servicios externos simulados para pruebas funcionales. Quedan pendientes geometría responsive, teclado/lector de pantalla, interacción real, configuración del flujo GA4, tráfico real y comprobaciones de Hostinger/Search Console. Estas pruebas no equivalen a una certificación visual ni de indexación.
+
+## 17. Productos reales en desarrollo — CAT-PROD-001
+
+- Los doce registros de `products.js` usan IDs numéricos estables 101–112 en el orden aprobado, todos `available`. Los IDs ficticios 1–10 quedan retirados y nunca se reutilizan. La ordenación predeterminada conserva el orden de los registros; las otras opciones de ordenamiento siguen disponibles.
+- Se conservan clave `montfrut.catalog.selection.v1`, esquema 1 y estructura de productos/variantes/cantidades guardadas. La recuperación no reescribe ni elimina el almacenamiento. Los registros antiguos se muestran como productos retirados, se excluyen del subtotal válido y no se convierten en los productos nuevos. Una incorporación expresa conserva esas líneas junto con las nuevas mediante la persistencia existente.
+- Categorías y cantidades actuales: Barras de chocolate 7, Bombones de chocolate 1, Corazones de chocolate 1, Vasitos de chocolate 1 y Mendiants 2. Sabores: Dubai, Chocolate amargo, Chocolate blanco, Fresa, Caramelo, Frutos secos, Frutas deshidratadas, Arándanos y Naranja y bourbon. Dubai encuentra 101, 103, 105, 106, 107, 109 y 111. Las pertenencias múltiples de 102, 104, 106, 108 y 110 no duplican resultados ni contadores.
+- Los textos comerciales ES/EN y los IDs/etiquetas de variantes se editan exclusivamente en `products.js`. Los nombres ingleses son traducciones de los nombres aprobados. No se introducen campos alternativos de presentación o peso; 30 g y 130 g quedan expresados en los textos de 105 y 107. La cantidad seleccionada cuenta presentaciones completas, no piezas individuales.
+
+| Producto | Grupo estable / opciones estables | Regla y precios finales USD |
+| --- | --- | --- |
+| 103 Bombones Dubai | `presentation`: `pieces-6`, `pieces-9`, `pieces-12` | Obligatorio, single. $24 / $34 / $43; base $24 y ajustes $0 / $10 / $19. |
+| 104 Barras con frutos | `toppings`: `nuts`, `dried-fruit` | Obligatorio, single. $15 en ambos casos; ajustes $0. |
+| 106 Corazones 3D x4 | `filling`: `strawberry`, `dubai` | Obligatorio, single. $25; cuatro corazones de una variedad, sin mezclas. |
+| 108 Mendiants x6 | `variety`: `caramel`, `dark-sea-salt`, `white-blueberry`, `dark-orange-bourbon` | Obligatorio, single. $25; seis unidades iguales, sin combinaciones. |
+
+- Los otros ocho productos no tienen variantes. Las opciones actuales están disponibles, no hay selección predeterminada y los grupos obligatorios se validan mediante el motor existente. Las configuraciones equivalentes acumulan presentaciones; las distintas permanecen en líneas independientes.
+- Bombones Dubai muestra `Desde $24.00` / `From $24.00` antes de completar su presentación. Details muestra el importe concreto al seleccionar; My Selection, subtotal, mensajes y recuperación usan centavos calculados por el motor existente, sin volver a sumar ajustes. Los restantes productos muestran su precio fijo. Los precios base de esta carga corresponden a la opción de menor importe.
+- `isBestSeller` e `isSpecialCollection` quedan en false hasta su confirmación. La grilla oculta el espacio Best Seller vacío; Special Collection permanece oculta y sin autoplay cuando no tiene registros. Ambas funciones se recuperan cambiando las propiedades en `products.js`, sin reescribir la interfaz.
+
+### Fotografías provisionales
+
+La primera referencia es la imagen principal y también `galleryImages[0]`. Las siguientes tablas documentan la asignación fija del modelo; no son una fuente alternativa editable. Todos los archivos están en `catalog/assets/img/`. Hay 27 referencias a ocho fotografías únicas; ningún producto repite contenido dentro de su galería ni comparte una secuencia idéntica con otro.
+
+| ID | Producto | Secuencia de galería |
+| --- | --- | --- |
+| 101 | Barra Dubai Grande | `dark_chocolate_bar.png` → `mendiant-trio-03.png` → `hazelnut_bonbons.png` |
+| 102 | Mendiant Trio x6 | `mendiant-trio-01.png` → `mendiant-trio-03.png` → `mendiant-trio-04.png` |
+| 103 | Bombones Dubai | `hazelnut_bonbons.png` → `pistachio_bonbons.png` → `classic_truffles.png` |
+| 104 | Barras con frutos | `mendiant-trio-03.png` → `dark_chocolate_bar.png` |
+| 105 | Barra Dubai Mediana | `dark_chocolate_bar.png` → `hazelnut_bonbons.png` |
+| 106 | Corazones 3D x4 | `mendiant-trio-02.png` → `pistachio_bonbons.png` |
+| 107 | Vasito relleno Dubai | `hazelnut_bonbons.png` |
+| 108 | Mendiants x6 | `mendiant-trio-03.png` → `mendiant-trio-02.png` → `mendiant-trio-04.png` |
+| 109 | Barra Dubai Cuadrada | `dark_chocolate_bar.png` → `pistachio_bonbons.png` |
+| 110 | Barra 3D de Chocolate Blanco y Fresa | `mendiant-trio-04.png` → `mendiant-trio-02.png` |
+| 111 | Barra Corazón Dubai | `pistachio_bonbons.png` → `dark_chocolate_bar.png` |
+| 112 | Barra con Diseño 3D de Chocolate Amargo | `dark_chocolate_bar.png` → `classic_truffles.png` |
+
+La inspección por SHA-256 detectó estos pares idénticos: classic_truffles/coconut_bonbons, hazelnut_bonbons/sea_salt_caramels, mini_moments/signature_box y premium_box/seasonal_box (todos .png). No se renombró, comprimió ni eliminó ningún recurso. El vasito usa una sola imagen y Details oculta flechas, indicadores y miniaturas redundantes; al abrir productos de dos o tres fotos vuelve a mostrarlos.
+
+### Revisión comercial obligatoria antes de publicar
+
+- Los textos ES/EN son borradores comerciales. Las fotografías son ilustrativas y no están aprobadas como representación de los productos reales.
+- Verificar fotografías definitivas, denominación comercial de la cobertura blanca del ID 110, ingredientes completos, alérgenos de los productos terminados, contacto cruzado, toppings/saborizantes y asignación de Best Sellers/Special Collection.
+- La información parcial de etiquetas identifica pistacho, trigo y leche en el relleno Dubai; soja e información relativa a leche en la cobertura amarga; leche y soja en las coberturas blanca/caramelo; además hay almendras en algunos mendiants. Eso no constituye una ficha completa de cada producto terminado. No se trasladan alérgenos ficticios ni se publican listas parciales como si fueran completas.
+- `allergyTags` sigue admitiendo claves y traducciones individuales existentes (Dairy/Nuts/Soy), pero carece de una etiqueta española específica de trigo. Se dejan todos los arrays vacíos hasta la revisión del producto terminado; esto nunca significa ausencia de alérgenos. No se amplía el sistema de etiquetas en esta entrega.
+- Como excepción temporal de desarrollo al requisito de listas completas, `ingredients` contiene una consulta neutral ES/EN que identifica la revisión pendiente. El modal general de alérgenos también usa una consulta neutral, sin afirmaciones sobre recetas, instalaciones, productos sin gluten ni contacto cruzado. No se afirma que haya productos libres de leche/gluten/frutos secos, veganos o libres de alérgenos.
+- En ID 108, bourbon designa un sabor; no se afirma contenido alcohólico real. El tipo de saborizante está pendiente. El nombre aprobado de chocolate blanco del ID 110 es provisional y no queda validado para publicación.
+- Ejecutar `node catalog/generate.mjs` después de editar datos. Las salidas ES/EN contienen los doce registros reales en JSON-LD; descripción y keywords generales reflejan las categorías actuales. Canonical y hreflang se conservan. La revisión comercial y la validación manual en navegador siguen pendientes: esta carga no autoriza publicación ni despliegue.

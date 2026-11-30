@@ -1,495 +1,748 @@
-/*
- * CAT-IMP-002A — Modelo de datos (sin validación funcional todavía).
- * status: 'available' (disponible y seleccionable), 'unavailable' (visible,
- * no seleccionable) o 'coming-soon' (adelanto visible, no seleccionable).
- * variants: grupos con id estable y único dentro del producto, label: { es, en },
- * required: boolean, selection: 'single' | 'multiple' y options: [].
- * Cada opción tiene id estable y único dentro del grupo, label: { es, en },
- * priceAdjustment: número finito >= 0 en USD (adicional al precio base)
- * y available: boolean. Los ids no cambian al traducir las etiquetas.
- * Un grupo obligatorio requiere al menos una opción; uno opcional permite cero.
- * 'single' admite como máximo una opción; 'multiple' admite varias.
- * Una opción con available: false no puede seleccionarse.
- * No hay selecciones predeterminadas. Estas reglas se implementarán más adelante.
- *
- * Ejemplo ficticio de producto: solo documentación, fuera del array real.
- * Las opciones y sus importes ilustrativos no describen productos actuales.
- * {
- *   id: 'example-only',
- *   status: 'available',
- *   variants: [
- *     {
- *       id: 'example-required',
- *       label: { es: 'Grupo obligatorio de ejemplo', en: 'Example required group' },
- *       required: true,
- *       selection: 'single',
- *       options: [
- *         {
- *           id: 'example-choice',
- *           label: { es: 'Opción de ejemplo', en: 'Example option' },
- *           priceAdjustment: 0,
- *           available: true
- *         }
- *       ]
- *     },
- *     {
- *       id: 'example-optional',
- *       label: { es: 'Grupo opcional de ejemplo', en: 'Example optional group' },
- *       required: false,
- *       selection: 'multiple',
- *       options: [
- *         {
- *           id: 'example-extra-a',
- *           label: { es: 'Adicional A de ejemplo', en: 'Example extra A' },
- *           priceAdjustment: 1.50,
- *           available: true
- *         },
- *         {
- *           id: 'example-extra-b',
- *           label: { es: 'Adicional B de ejemplo', en: 'Example extra B' },
- *           priceAdjustment: 0,
- *           available: false
- *         }
- *       ]
- *     }
- *   ]
- * }
+/* CAT-PROD-001 — Approved development catalog; commercial review pending.
+ * Stable product IDs 101–112 never reuse the retired demonstration IDs 1–10.
+ * Variant groups: required, single; option adjustments are nonnegative USD.
+ * flavors is optional: additional filter membership; flavor remains the primary value.
+ * All photographs are existing, illustrative placeholders, not approved for publication.
+ * Ingredient lists, finished-product allergens and cross-contact need verification.
+ * Empty allergyTags means not yet verified, never allergen-free.
+ * ID 110: the provisional white-chocolate name requires commercial verification.
+ * ID 108: bourbon describes a flavor; its flavoring type is unconfirmed.
+ * Best Seller and Special Collection assignments require Montfrut approval.
  */
-// CAT-REF-001: commercial texts live here in translations.en / translations.es.
-// CAT-IMP-005C: stable filter values and bilingual labels, in display order.
-// Add a definition here only when a product needs a new category or flavor.
 const catalogTaxonomy = {
-  categories: [
-    { value: 'Chocolate Bonbons', label: { en: 'Chocolate Bonbons', es: 'Bombones de chocolate' } },
-    { value: 'Truffles', label: { en: 'Truffles', es: 'Trufas' } },
-    { value: 'Chocolate Bars', label: { en: 'Chocolate Bars', es: 'Tabletas de chocolate' } },
-    { value: 'Gift Boxes', label: { en: 'Gift Boxes', es: 'Cajas de regalo' } },
-    { value: 'Seasonal Collection', label: { en: 'Seasonal Collection', es: 'Colección de temporada' } }
+  "categories": [
+    {
+      "value": "Chocolate Bars",
+      "label": {
+        "es": "Barras de chocolate",
+        "en": "Chocolate Bars"
+      }
+    },
+    {
+      "value": "Chocolate Bonbons",
+      "label": {
+        "es": "Bombones de chocolate",
+        "en": "Chocolate Bonbons"
+      }
+    },
+    {
+      "value": "Chocolate Hearts",
+      "label": {
+        "es": "Corazones de chocolate",
+        "en": "Chocolate Hearts"
+      }
+    },
+    {
+      "value": "Chocolate Cups",
+      "label": {
+        "es": "Vasitos de chocolate",
+        "en": "Chocolate Cups"
+      }
+    },
+    {
+      "value": "Mendiants",
+      "label": {
+        "es": "Mendiants",
+        "en": "Mendiants"
+      }
+    }
   ],
-  flavors: [
-    { value: 'Dark Chocolate', label: { en: 'Dark Chocolate', es: 'Chocolate negro' } },
-    { value: 'Milk Chocolate', label: { en: 'Milk Chocolate', es: 'Chocolate con leche' } },
-    { value: 'White Chocolate', label: { en: 'White Chocolate', es: 'Chocolate blanco' } },
-    { value: 'Hazelnut', label: { en: 'Hazelnut', es: 'Avellana' } },
-    { value: 'Caramel', label: { en: 'Caramel', es: 'Caramelo' } }
+  "flavors": [
+    {
+      "value": "Dubai",
+      "label": {
+        "es": "Dubai",
+        "en": "Dubai"
+      }
+    },
+    {
+      "value": "Dark Chocolate",
+      "label": {
+        "es": "Chocolate amargo",
+        "en": "Dark Chocolate"
+      }
+    },
+    {
+      "value": "White Chocolate",
+      "label": {
+        "es": "Chocolate blanco",
+        "en": "White Chocolate"
+      }
+    },
+    {
+      "value": "Strawberry",
+      "label": {
+        "es": "Fresa",
+        "en": "Strawberry"
+      }
+    },
+    {
+      "value": "Caramel",
+      "label": {
+        "es": "Caramelo",
+        "en": "Caramel"
+      }
+    },
+    {
+      "value": "Nuts",
+      "label": {
+        "es": "Frutos secos",
+        "en": "Nuts"
+      }
+    },
+    {
+      "value": "Dried Fruit",
+      "label": {
+        "es": "Frutas deshidratadas",
+        "en": "Dried Fruit"
+      }
+    },
+    {
+      "value": "Blueberry",
+      "label": {
+        "es": "Arándanos",
+        "en": "Blueberry"
+      }
+    },
+    {
+      "value": "Orange & Bourbon",
+      "label": {
+        "es": "Naranja y bourbon",
+        "en": "Orange & Bourbon"
+      }
+    }
   ]
 };
 
 const products = [
   {
-    id: 1,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "Mendiant Trio",
-        "shortDescription": "Smooth hazelnut praline enrobed in rich dark chocolate.",
-        "longDescription": "A timeless classic reimagined. Our Hazelnut Praline Bonbons are crafted from slow-roasted Piedmont hazelnuts blended into a silky praline cream, then hand-dipped in 70% single-origin dark chocolate. Each piece is finished with a delicate hazelnut shard on top, offering a perfect balance of crunch, sweetness, and depth.",
-        "ingredients": "Dark chocolate (cocoa mass, sugar, cocoa butter, vanilla), hazelnut paste, cream, butter, sugar.",
+    "id": 101,
+    "status": "available",
+    "variants": [],
+    "translations": {
+      "es": {
+        "name": "Barra Dubai Grande",
+        "shortDescription": "Barra grande de chocolate amargo con relleno Dubai, ideal para disfrutar o compartir.",
+        "longDescription": "Barra grande de chocolate amargo con relleno Dubai, ideal para disfrutar o compartir.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
-          "Roasted Hazelnut",
-          "Dark Cacao",
-          "Caramelized Sugar"
+          "Chocolate amargo",
+          "Relleno Dubai"
         ]
       },
-      "es": {
-        "name": "Mendiant Trio",
-        "shortDescription": "Suave praliné de avellana recubierto de intenso chocolate negro.",
-        "longDescription": "Un clásico de siempre, reinterpretado. Nuestros bombones de praliné de avellana se elaboran con avellanas de Piamonte tostadas lentamente y mezcladas en una crema de praliné sedosa, que luego se bañan a mano en chocolate negro de origen único al 70%. Cada pieza se termina con un delicado trocito de avellana, que ofrece un equilibrio entre textura crujiente, dulzor y profundidad.",
-        "ingredients": "Chocolate negro (pasta de cacao, azúcar, manteca de cacao, vainilla), pasta de avellana, crema, manteca, azúcar.",
+      "en": {
+        "name": "Large Dubai Bar",
+        "shortDescription": "Large dark chocolate bar with Dubai filling, ideal for enjoying or sharing.",
+        "longDescription": "Large dark chocolate bar with Dubai filling, ideal for enjoying or sharing.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Avellana tostada",
-          "Cacao negro",
-          "Azúcar caramelizada"
+          "Dark chocolate",
+          "Dubai filling"
         ]
       }
     },
-    category: 'Chocolate Bonbons',
-    flavor: 'Hazelnut',
-    price: 25.00,
-    image: 'assets/img/mendiant-trio-01.png',
-    galleryImages: [
-      'assets/img/mendiant-trio-02.png',
-      'assets/img/mendiant-trio-03.png',
-      'assets/img/mendiant-trio-04.png'
+    "category": "Chocolate Bars",
+    "flavor": "Dubai",
+    "price": 24,
+    "image": "assets/img/dark_chocolate_bar.png",
+    "galleryImages": [
+      "assets/img/dark_chocolate_bar.png",
+      "assets/img/mendiant-trio-03.png",
+      "assets/img/hazelnut_bonbons.png"
     ],
-    allergyTags: ['Dairy', 'Nuts'],
-    isBestSeller: true,
-    isSpecialCollection: false
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
   },
   {
-    id: 2,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "Signature Collection – 12pc",
-        "shortDescription": "An exquisite selection of our most loved flavors.",
-        "longDescription": "Twelve of our finest bonbons, carefully curated into an elegant gift box. This collection includes four each of our Hazelnut Praline, Sea Salt Caramel, and Raspberry Ganache — showcasing the full range of Montfrut craftsmanship. Each bonbon is individually nestled in a hand-folded paper cup within a lacquered presentation box.",
-        "ingredients": "Dark chocolate, milk chocolate, cream, butter, hazelnut paste, sea salt, raspberry purée, sugar.",
+    "id": 102,
+    "status": "available",
+    "variants": [],
+    "translations": {
+      "es": {
+        "name": "Mendiant Trio x6",
+        "shortDescription": "Selección de seis mendiants en tres variedades, decorados con una combinación de frutas, almendras, semillas y sprinkles.",
+        "longDescription": "La presentación fija incluye dos mendiants de fresa, dos de chocolate blanco y dos de chocolate amargo, decorados con almendras, frambuesas, semillas de calabaza y sprinkles. No incluye variantes seleccionables.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
-          "Mixed Selection",
-          "Dark Cacao",
-          "Hazelnut",
-          "Caramel"
+          "Fresa",
+          "Chocolate blanco",
+          "Chocolate amargo"
         ]
       },
-      "es": {
-        "name": "Colección Signature – 12 unidades",
-        "shortDescription": "Una exquisita selección de nuestros sabores más apreciados.",
-        "longDescription": "Doce de nuestros mejores bombones, cuidadosamente seleccionados en una elegante caja de regalo. Esta colección incluye cuatro de praliné de avellana, cuatro de caramelo con sal marina y cuatro de ganache de frambuesa, que muestran toda la variedad de la elaboración artesanal de Montfrut. Cada bombón se coloca individualmente en una cápsula de papel plegada a mano dentro de una caja de presentación laqueada.",
-        "ingredients": "Chocolate negro, chocolate con leche, crema, manteca, pasta de avellana, sal marina, puré de frambuesa, azúcar.",
+      "en": {
+        "name": "Mendiant Trio x6",
+        "shortDescription": "A selection of six mendiants in three varieties, decorated with a combination of fruit, almonds, seeds, and sprinkles.",
+        "longDescription": "The fixed assortment includes two strawberry, two white chocolate, and two dark chocolate mendiants, decorated with almonds, raspberries, pumpkin seeds, and sprinkles. There are no selectable variants.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Selección variada",
-          "Cacao negro",
-          "Avellana",
-          "Caramelo"
+          "Strawberry",
+          "White chocolate",
+          "Dark chocolate"
         ]
       }
     },
-    category: 'Gift Boxes',
-    flavor: 'Dark Chocolate',
-    price: 36.00,
-    image: 'assets/img/signature_box.png',
-    galleryImages: [
-      'assets/img/signature_box.png',
-      'assets/img/hazelnut_bonbons.png',
-      'assets/img/pistachio_bonbons.png'
+    "category": "Mendiants",
+    "flavor": "Strawberry",
+    "flavors": [
+      "Strawberry",
+      "White Chocolate",
+      "Dark Chocolate"
     ],
-    allergyTags: ['Dairy', 'Nuts'],
-    isBestSeller: false,
-    isSpecialCollection: true
+    "price": 25,
+    "image": "assets/img/mendiant-trio-01.png",
+    "galleryImages": [
+      "assets/img/mendiant-trio-01.png",
+      "assets/img/mendiant-trio-03.png",
+      "assets/img/mendiant-trio-04.png"
+    ],
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
   },
   {
-    id: 3,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "Classic Truffles",
-        "shortDescription": "Silky truffles with a rich cocoa finish.",
-        "longDescription": "Our Classic Truffles embody the purest expression of chocolate. A deeply rich ganache made from 65% Ecuadorian cacao is rolled by hand and dusted in a fine cocoa powder coat. Soft, yielding, and intensely chocolatey — these are for the true connoisseur who appreciates simplicity done with perfection.",
-        "ingredients": "Dark chocolate (65% cocoa), cream, butter, cocoa powder for dusting.",
+    "id": 103,
+    "status": "available",
+    "variants": [
+      {
+        "id": "presentation",
+        "label": {
+          "es": "Presentación",
+          "en": "Presentation"
+        },
+        "required": true,
+        "selection": "single",
+        "options": [
+          {
+            "id": "pieces-6",
+            "label": {
+              "es": "6 unidades",
+              "en": "6 pieces"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          },
+          {
+            "id": "pieces-9",
+            "label": {
+              "es": "9 unidades",
+              "en": "9 pieces"
+            },
+            "priceAdjustment": 10,
+            "available": true
+          },
+          {
+            "id": "pieces-12",
+            "label": {
+              "es": "12 unidades",
+              "en": "12 pieces"
+            },
+            "priceAdjustment": 19,
+            "available": true
+          }
+        ]
+      }
+    ],
+    "translations": {
+      "es": {
+        "name": "Bombones Dubai",
+        "shortDescription": "Bombones de chocolate amargo con relleno Dubai, disponibles en cajas de 6, 9 o 12 unidades.",
+        "longDescription": "Bombones de chocolate amargo con relleno Dubai, disponibles en cajas de 6, 9 o 12 unidades.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
-          "Rich Cacao",
-          "Vanilla",
-          "Earthy Notes"
+          "Chocolate amargo",
+          "Relleno Dubai"
         ]
       },
-      "es": {
-        "name": "Trufas clásicas",
-        "shortDescription": "Trufas sedosas con un intenso acabado de cacao.",
-        "longDescription": "Nuestras trufas clásicas representan la expresión más pura del chocolate. Una ganache de gran intensidad, elaborada con cacao ecuatoriano al 65%, se moldea a mano y se recubre con una fina capa de cacao en polvo. Suaves, delicadas e intensamente achocolatadas, están pensadas para quienes aprecian la sencillez realizada a la perfección.",
-        "ingredients": "Chocolate negro (65% de cacao), crema, manteca, cacao en polvo para recubrir.",
+      "en": {
+        "name": "Dubai Bonbons",
+        "shortDescription": "Dark chocolate bonbons with Dubai filling, available in boxes of 6, 9, or 12 pieces.",
+        "longDescription": "Dark chocolate bonbons with Dubai filling, available in boxes of 6, 9, or 12 pieces.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Cacao intenso",
-          "Vainilla",
-          "Notas terrosas"
+          "Dark chocolate",
+          "Dubai filling"
         ]
       }
     },
-    category: 'Truffles',
-    flavor: 'Dark Chocolate',
-    price: 22.00,
-    image: 'assets/img/classic_truffles.png',
-    galleryImages: [
-      'assets/img/classic_truffles.png',
-      'assets/img/dark_chocolate_bar.png',
-      'assets/img/hazelnut_bonbons.png'
+    "category": "Chocolate Bonbons",
+    "flavor": "Dubai",
+    "price": 24,
+    "image": "assets/img/hazelnut_bonbons.png",
+    "galleryImages": [
+      "assets/img/hazelnut_bonbons.png",
+      "assets/img/pistachio_bonbons.png",
+      "assets/img/classic_truffles.png"
     ],
-    allergyTags: ['Dairy'],
-    isBestSeller: false,
-    isSpecialCollection: true
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
   },
   {
-    id: 4,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "70% Dark Chocolate Bar",
-        "shortDescription": "Pure single-origin 70% cacao in a sleek artisan bar.",
-        "longDescription": "Sourced from a single estate in Madagascar, this 70% dark chocolate bar is a study in restraint and quality. With notes of dried fruit, subtle earthiness, and a long, clean finish, it is meant to be savored slowly. Stone-ground for 48 hours, then tempered by hand for a perfect snap and glossy surface.",
-        "ingredients": "Dark chocolate (cocoa mass 70%, sugar, cocoa butter, vanilla extract). May contain traces of milk and nuts.",
+    "id": 104,
+    "status": "available",
+    "variants": [
+      {
+        "id": "toppings",
+        "label": {
+          "es": "Toppings",
+          "en": "Toppings"
+        },
+        "required": true,
+        "selection": "single",
+        "options": [
+          {
+            "id": "nuts",
+            "label": {
+              "es": "Frutos secos",
+              "en": "Nuts"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          },
+          {
+            "id": "dried-fruit",
+            "label": {
+              "es": "Frutas deshidratadas",
+              "en": "Dried Fruit"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          }
+        ]
+      }
+    ],
+    "translations": {
+      "es": {
+        "name": "Barras con frutos",
+        "shortDescription": "Barras de chocolate con una selección de frutos. Elegí entre frutos secos o frutas deshidratadas.",
+        "longDescription": "Barras de chocolate con una selección de frutos. Elegí entre frutos secos o frutas deshidratadas.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
-          "Red Fruit",
-          "Earthiness",
-          "Long Finish"
+          "Frutos secos o frutas deshidratadas"
         ]
       },
-      "es": {
-        "name": "Tableta de chocolate negro 70%",
-        "shortDescription": "Cacao puro de origen único al 70% en una elegante tableta artesanal.",
-        "longDescription": "Elaborada con cacao de una única finca de Madagascar, esta tableta de chocolate negro al 70% es una expresión de sobriedad y calidad. Con notas de frutas deshidratadas, un sutil carácter terroso y un final largo y limpio, invita a saborearla lentamente. Se muele en piedra durante 48 horas y luego se templa a mano para lograr un quiebre perfecto y una superficie brillante.",
-        "ingredients": "Chocolate negro (pasta de cacao 70%, azúcar, manteca de cacao, extracto de vainilla). Puede contener trazas de leche y frutos secos.",
+      "en": {
+        "name": "Chocolate Bars with Toppings",
+        "shortDescription": "Chocolate bars with your choice of nuts or dried fruit toppings.",
+        "longDescription": "Chocolate bars with your choice of nuts or dried fruit toppings.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Frutos rojos",
-          "Notas terrosas",
-          "Final prolongado"
+          "Nuts or dried fruit"
         ]
       }
     },
-    category: 'Chocolate Bars',
-    flavor: 'Dark Chocolate',
-    price: 14.00,
-    image: 'assets/img/dark_chocolate_bar.png',
-    galleryImages: [
-      'assets/img/dark_chocolate_bar.png',
-      'assets/img/classic_truffles.png',
-      'assets/img/hazelnut_bonbons.png'
+    "category": "Chocolate Bars",
+    "flavor": "Nuts",
+    "flavors": [
+      "Nuts",
+      "Dried Fruit"
     ],
-    allergyTags: ['Dairy-Free', 'Gluten-Free'],
-    isBestSeller: false,
-    isSpecialCollection: false
+    "price": 15,
+    "image": "assets/img/mendiant-trio-03.png",
+    "galleryImages": [
+      "assets/img/mendiant-trio-03.png",
+      "assets/img/dark_chocolate_bar.png"
+    ],
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
   },
   {
-    id: 5,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "Pistachio Delight Bonbons",
-        "shortDescription": "Pistachio ganache in white chocolate.",
-        "longDescription": "Iranian pistachios, slow-roasted and ground into a vibrant green paste, form the heart of these elegant bonbons. The ganache is delicate and aromatic, encased in a hand-painted white chocolate shell. A touch of cardamom lifts the flavor, making each piece a small, sophisticated indulgence.",
-        "ingredients": "White chocolate (cocoa butter, sugar, milk powder, vanilla), pistachio paste, cream, cardamom.",
+    "id": 105,
+    "status": "available",
+    "variants": [],
+    "translations": {
+      "es": {
+        "name": "Barra Dubai Mediana",
+        "shortDescription": "Barra de chocolate amargo de 30 g con relleno Dubai, en una presentación individual.",
+        "longDescription": "Barra de chocolate amargo de 30 g con relleno Dubai, en una presentación individual.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
-          "Pistachio",
-          "Cardamom",
-          "White Cacao"
+          "Chocolate amargo",
+          "Relleno Dubai"
         ]
       },
-      "es": {
-        "name": "Bombones Delicia de Pistacho",
-        "shortDescription": "Ganache de pistacho en chocolate blanco.",
-        "longDescription": "Pistachos iraníes, tostados lentamente y molidos hasta obtener una pasta de intenso color verde, forman el corazón de estos elegantes bombones. La ganache es delicada y aromática, recubierta por una capa de chocolate blanco pintada a mano. Un toque de cardamomo realza el sabor y convierte cada pieza en un pequeño y sofisticado placer.",
-        "ingredients": "Chocolate blanco (manteca de cacao, azúcar, leche en polvo, vainilla), pasta de pistacho, crema, cardamomo.",
+      "en": {
+        "name": "Medium Dubai Bar",
+        "shortDescription": "A 30 g dark chocolate bar with Dubai filling, in an individual presentation.",
+        "longDescription": "A 30 g dark chocolate bar with Dubai filling, in an individual presentation.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Pistacho",
-          "Cardamomo",
-          "Cacao blanco"
+          "Dark chocolate",
+          "Dubai filling"
         ]
       }
     },
-    category: 'Chocolate Bonbons',
-    flavor: 'White Chocolate',
-    price: 24.00,
-    image: 'assets/img/pistachio_bonbons.png',
-    galleryImages: [
-      'assets/img/pistachio_bonbons.png',
-      'assets/img/hazelnut_bonbons.png',
-      'assets/img/signature_box.png'
+    "category": "Chocolate Bars",
+    "flavor": "Dubai",
+    "price": 16,
+    "image": "assets/img/dark_chocolate_bar.png",
+    "galleryImages": [
+      "assets/img/dark_chocolate_bar.png",
+      "assets/img/hazelnut_bonbons.png"
     ],
-    allergyTags: ['Dairy', 'Nuts'],
-    isBestSeller: false,
-    isSpecialCollection: false
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
   },
   {
-    id: 6,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "Premium Gift Box – 24pc",
-        "shortDescription": "A luxurious assortment for special moments.",
-        "longDescription": "Twenty-four of our finest chocolates presented in a handcrafted lacquered box with a satin ribbon. An ideal gift for any occasion, featuring six different varieties across our full flavor range. Beautifully arranged and ready to gift, or to treasure for yourself — because you deserve it.",
-        "ingredients": "Assorted chocolates: dark, milk, white chocolate, various fillings. See individual product descriptions.",
+    "id": 106,
+    "status": "available",
+    "variants": [
+      {
+        "id": "filling",
+        "label": {
+          "es": "Sabor/relleno",
+          "en": "Flavor/filling"
+        },
+        "required": true,
+        "selection": "single",
+        "options": [
+          {
+            "id": "strawberry",
+            "label": {
+              "es": "Fresa",
+              "en": "Strawberry"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          },
+          {
+            "id": "dubai",
+            "label": {
+              "es": "Dubai",
+              "en": "Dubai"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          }
+        ]
+      }
+    ],
+    "translations": {
+      "es": {
+        "name": "Corazones 3D x4",
+        "shortDescription": "Cuatro corazones tridimensionales. Elegí entre corazones sólidos con sabor a fresa o corazones de chocolate amargo con relleno Dubai.",
+        "longDescription": "La presentación contiene cuatro corazones de una única variedad: sólidos con sabor a fresa o rellenos de Dubai con cobertura de chocolate amargo. No se mezclan variedades dentro de la presentación.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
-          "Full Spectrum",
-          "Milk Cacao",
-          "Caramel",
-          "Hazelnut"
+          "Fresa o Dubai"
         ]
       },
-      "es": {
-        "name": "Caja de regalo prémium – 24 unidades",
-        "shortDescription": "Un lujoso surtido para momentos especiales.",
-        "longDescription": "Veinticuatro de nuestros mejores chocolates presentados en una caja laqueada artesanal con una cinta de satén. Un regalo ideal para cualquier ocasión, con seis variedades de toda nuestra gama de sabores. Bellamente dispuestos y listos para regalar, o para disfrutar vos mismo, porque te lo merecés.",
-        "ingredients": "Chocolates surtidos: chocolate negro, con leche, blanco y distintos rellenos. Consultá las descripciones de cada producto.",
+      "en": {
+        "name": "3D Hearts x4",
+        "shortDescription": "Four 3D chocolate hearts. Choose solid strawberry-flavored hearts or dark chocolate hearts with Dubai filling.",
+        "longDescription": "Each presentation contains four hearts of one variety: solid strawberry-flavored hearts or Dubai-filled hearts with a dark chocolate coating. Varieties cannot be mixed within the presentation.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Gama completa",
-          "Cacao con leche",
+          "Strawberry or Dubai"
+        ]
+      }
+    },
+    "category": "Chocolate Hearts",
+    "flavor": "Strawberry",
+    "flavors": [
+      "Strawberry",
+      "Dubai"
+    ],
+    "price": 25,
+    "image": "assets/img/mendiant-trio-02.png",
+    "galleryImages": [
+      "assets/img/mendiant-trio-02.png",
+      "assets/img/pistachio_bonbons.png"
+    ],
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
+  },
+  {
+    "id": 107,
+    "status": "available",
+    "variants": [],
+    "translations": {
+      "es": {
+        "name": "Vasito relleno Dubai",
+        "shortDescription": "Vasito de chocolate amargo con relleno Dubai, en una presentación de 130 g.",
+        "longDescription": "Vasito de chocolate amargo con relleno Dubai, en una presentación de 130 g.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
+        "flavorNotes": [
+          "Chocolate amargo",
+          "Relleno Dubai"
+        ]
+      },
+      "en": {
+        "name": "Dubai-Filled Chocolate Cup",
+        "shortDescription": "A 130 g dark chocolate cup with Dubai filling.",
+        "longDescription": "A 130 g dark chocolate cup with Dubai filling.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
+        "flavorNotes": [
+          "Dark chocolate",
+          "Dubai filling"
+        ]
+      }
+    },
+    "category": "Chocolate Cups",
+    "flavor": "Dubai",
+    "price": 14,
+    "image": "assets/img/hazelnut_bonbons.png",
+    "galleryImages": [
+      "assets/img/hazelnut_bonbons.png"
+    ],
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
+  },
+  {
+    "id": 108,
+    "status": "available",
+    "variants": [
+      {
+        "id": "variety",
+        "label": {
+          "es": "Variedad",
+          "en": "Variety"
+        },
+        "required": true,
+        "selection": "single",
+        "options": [
+          {
+            "id": "caramel",
+            "label": {
+              "es": "Chocolate caramelo",
+              "en": "Caramel Chocolate"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          },
+          {
+            "id": "dark-sea-salt",
+            "label": {
+              "es": "Chocolate amargo y sal marina",
+              "en": "Dark Chocolate & Sea Salt"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          },
+          {
+            "id": "white-blueberry",
+            "label": {
+              "es": "Chocolate blanco y arándanos",
+              "en": "White Chocolate & Blueberry"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          },
+          {
+            "id": "dark-orange-bourbon",
+            "label": {
+              "es": "Chocolate amargo, naranja y bourbon",
+              "en": "Dark Chocolate, Orange & Bourbon"
+            },
+            "priceAdjustment": 0,
+            "available": true
+          }
+        ]
+      }
+    ],
+    "translations": {
+      "es": {
+        "name": "Mendiants x6",
+        "shortDescription": "Seis mendiants de una única variedad a elección, combinando chocolate y toppings seleccionados.",
+        "longDescription": "La caja contiene seis unidades iguales. Chocolate caramelo o chocolate amargo y sal marina: con semillas de calabaza, almendras y sprinkles. Chocolate blanco y arándanos: con arándanos deshidratados, semillas de calabaza y sprinkles. Chocolate amargo, naranja y bourbon: con sabor a naranja y bourbon, decorado con naranja confitada. No se combinan variedades.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
+        "flavorNotes": [
           "Caramelo",
-          "Avellana"
-        ]
-      }
-    },
-    category: 'Gift Boxes',
-    flavor: 'Milk Chocolate',
-    price: 68.00,
-    image: 'assets/img/premium_box.png',
-    galleryImages: [
-      'assets/img/premium_box.png',
-      'assets/img/signature_box.png',
-      'assets/img/mini_moments.png'
-    ],
-    allergyTags: ['Dairy', 'Nuts', 'Soy'],
-    isBestSeller: false,
-    isSpecialCollection: true
-  },
-  {
-    id: 7,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "Sea Salt Caramels",
-        "shortDescription": "Buttery caramel with a hint of sea salt.",
-        "longDescription": "Slow-cooked caramel made from organic cane sugar and French butter, finished with hand-harvested Fleur de Sel sea salt and enrobed in rich milk chocolate. The balance of sweet, salty, and chocolatey is simply irresistible. A Montfrut favorite — and once tried, always requested.",
-        "ingredients": "Milk chocolate (sugar, cocoa butter, whole milk powder, cocoa mass), caramel (sugar, cream, butter), sea salt.",
-        "flavorNotes": [
-          "Salted Caramel",
-          "Milk Chocolate",
-          "Fleur de Sel"
+          "Chocolate amargo y sal marina",
+          "Chocolate blanco y arándanos",
+          "Naranja y bourbon"
         ]
       },
-      "es": {
-        "name": "Caramelos con sal marina",
-        "shortDescription": "Caramelo con manteca y un toque de sal marina.",
-        "longDescription": "Caramelo cocido lentamente con azúcar de caña orgánica y manteca francesa, terminado con sal marina Fleur de Sel recolectada a mano y recubierto de intenso chocolate con leche. El equilibrio entre dulzor, sal y chocolate resulta irresistible. Un favorito de Montfrut que, una vez probado, siempre se vuelve a pedir.",
-        "ingredients": "Chocolate con leche (azúcar, manteca de cacao, leche entera en polvo, pasta de cacao), caramelo (azúcar, crema, manteca), sal marina.",
-        "flavorNotes": [
-          "Caramelo salado",
-          "Chocolate con leche",
-          "Fleur de Sel"
-        ]
-      }
-    },
-    category: 'Chocolate Bonbons',
-    flavor: 'Caramel',
-    price: 20.00,
-    image: 'assets/img/sea_salt_caramels.png',
-    galleryImages: [
-      'assets/img/sea_salt_caramels.png',
-      'assets/img/classic_truffles.png',
-      'assets/img/dark_chocolate_bar.png'
-    ],
-    allergyTags: ['Dairy', 'Nuts'],
-    isBestSeller: false,
-    isSpecialCollection: false
-  },
-  {
-    id: 8,
-    status: 'available',
-    variants: [],
-    translations: {
       "en": {
-        "name": "Mini Moments – 9pc",
-        "shortDescription": "Perfect bite-size indulgences for any craving.",
-        "longDescription": "Nine miniature bonbons in a petite presentation box, ideal for an intimate gift or personal treat. Featuring our three most beloved flavors in a smaller format — Hazelnut Praline, Salted Caramel, and Classic Ganache. Small in size, enormous in pleasure.",
-        "ingredients": "Milk chocolate, dark chocolate, cream, hazelnut paste, caramel, butter, sugar.",
+        "name": "Mendiants x6",
+        "shortDescription": "Six mendiants in one variety of your choice, combining chocolate with selected toppings.",
+        "longDescription": "Each box contains six pieces of the same variety. Caramel chocolate or dark chocolate and sea salt: with pumpkin seeds, almonds, and sprinkles. White chocolate and blueberry: with dried blueberries, pumpkin seeds, and sprinkles. Dark chocolate, orange, and bourbon: with orange and bourbon flavor, decorated with candied orange. Varieties cannot be combined.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Hazelnut",
           "Caramel",
-          "Dark Ganache"
-        ]
-      },
-      "es": {
-        "name": "Mini Moments – 9 unidades",
-        "shortDescription": "Pequeños placeres del tamaño de un bocado para cualquier antojo.",
-        "longDescription": "Nueve bombones en miniatura en una pequeña caja de presentación, ideales para un regalo íntimo o un gusto personal. Incluyen nuestros tres sabores más apreciados en un formato menor: praliné de avellana, caramelo salado y ganache clásica. Pequeños en tamaño, enormes en placer.",
-        "ingredients": "Chocolate con leche, chocolate negro, crema, pasta de avellana, caramelo, manteca, azúcar.",
-        "flavorNotes": [
-          "Avellana",
-          "Caramelo",
-          "Ganache de chocolate negro"
+          "Dark chocolate and sea salt",
+          "White chocolate and blueberry",
+          "Orange and bourbon"
         ]
       }
     },
-    category: 'Chocolate Bonbons',
-    flavor: 'Milk Chocolate',
-    price: 18.00,
-    image: 'assets/img/mini_moments.png',
-    galleryImages: [
-      'assets/img/mini_moments.png',
-      'assets/img/signature_box.png',
-      'assets/img/premium_box.png'
+    "category": "Mendiants",
+    "flavor": "Caramel",
+    "flavors": [
+      "Caramel",
+      "Dark Chocolate",
+      "White Chocolate",
+      "Blueberry",
+      "Orange & Bourbon"
     ],
-    allergyTags: ['Dairy', 'Nuts', 'Berries'],
-    isBestSeller: false,
-    isSpecialCollection: false
+    "price": 25,
+    "image": "assets/img/mendiant-trio-03.png",
+    "galleryImages": [
+      "assets/img/mendiant-trio-03.png",
+      "assets/img/mendiant-trio-02.png",
+      "assets/img/mendiant-trio-04.png"
+    ],
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
   },
   {
-    id: 9,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "Coconut Dream Bonbons",
-        "shortDescription": "Creamy coconut filling in dark chocolate.",
-        "longDescription": "Inspired by tropical flavors, these bonbons combine a smooth coconut cream filling with toasted coconut flakes and a hint of rum, all wrapped in a deep 68% dark chocolate shell. The contrast of tropical sweetness against the intensity of dark cacao creates an unexpectedly refined pairing.",
-        "ingredients": "Dark chocolate (68% cocoa mass), coconut cream, toasted coconut flakes, rum, sugar.",
+    "id": 109,
+    "status": "available",
+    "variants": [],
+    "translations": {
+      "es": {
+        "name": "Barra Dubai Cuadrada",
+        "shortDescription": "Barra cuadrada de chocolate amargo con relleno Dubai.",
+        "longDescription": "Barra cuadrada de chocolate amargo con relleno Dubai.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
-          "Toasted Coconut",
-          "Dark Cacao",
-          "Subtle Rum"
+          "Chocolate amargo",
+          "Relleno Dubai"
         ]
       },
-      "es": {
-        "name": "Bombones Sueño de Coco",
-        "shortDescription": "Relleno cremoso de coco en chocolate negro.",
-        "longDescription": "Inspirados en sabores tropicales, estos bombones combinan un suave relleno de crema de coco con coco tostado en láminas y un toque de ron, todo recubierto por una capa de intenso chocolate negro al 68%. El contraste entre el dulzor tropical y la intensidad del cacao negro crea una combinación inesperadamente refinada.",
-        "ingredients": "Chocolate negro (68% de pasta de cacao), crema de coco, coco tostado en láminas, ron, azúcar.",
+      "en": {
+        "name": "Square Dubai Bar",
+        "shortDescription": "Square dark chocolate bar with Dubai filling.",
+        "longDescription": "Square dark chocolate bar with Dubai filling.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Coco tostado",
-          "Cacao negro",
-          "Sutil toque de ron"
+          "Dark chocolate",
+          "Dubai filling"
         ]
       }
     },
-    category: 'Chocolate Bonbons',
-    flavor: 'Dark Chocolate',
-    price: 24.00,
-    image: 'assets/img/coconut_bonbons.png',
-    galleryImages: [
-      'assets/img/coconut_bonbons.png',
-      'assets/img/pistachio_bonbons.png',
-      'assets/img/hazelnut_bonbons.png'
+    "category": "Chocolate Bars",
+    "flavor": "Dubai",
+    "price": 22,
+    "image": "assets/img/dark_chocolate_bar.png",
+    "galleryImages": [
+      "assets/img/dark_chocolate_bar.png",
+      "assets/img/pistachio_bonbons.png"
     ],
-    allergyTags: ['Dairy', 'Coconut'],
-    isBestSeller: false,
-    isSpecialCollection: false
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
   },
   {
-    id: 10,
-    status: 'available',
-    variants: [],
-    translations: {
-      "en": {
-        "name": "Seasonal Chocolate Box",
-        "shortDescription": "A curated seasonal selection, available for a limited time.",
-        "longDescription": "Four times a year, our chocolatiers craft an exclusive seasonal box inspired by nature's finest offerings. This edition features winter spices: cinnamon ganache, clove-infused dark chocolate, and a warming cardamom truffle. Each box is numbered and includes a card describing the seasonal inspiration.",
-        "ingredients": "Dark chocolate, milk chocolate, cream, butter, cinnamon, clove extract, cardamom, sugar.",
+    "id": 110,
+    "status": "available",
+    "variants": [],
+    "translations": {
+      "es": {
+        "name": "Barra 3D de Chocolate Blanco y Fresa",
+        "shortDescription": "Barra sólida blanca decorada con corazones 3D de chocolate blanco y fresa.",
+        "longDescription": "Base sólida de cobertura blanca, decorada con corazones tridimensionales de cobertura blanca con fresas liofilizadas molidas e incorporadas a la mezcla.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
-          "Cinnamon",
-          "Clove",
-          "Cardamom",
-          "Dark Cacao"
+          "Cobertura blanca",
+          "Fresa"
         ]
       },
-      "es": {
-        "name": "Caja de chocolates de temporada",
-        "shortDescription": "Una cuidada selección de temporada, disponible por tiempo limitado.",
-        "longDescription": "Cuatro veces al año, nuestros chocolateros crean una caja de temporada exclusiva inspirada en lo mejor de la naturaleza. Esta edición presenta especias de invierno: ganache de canela, chocolate negro infusionado con clavo de olor y una cálida trufa de cardamomo. Cada caja está numerada e incluye una tarjeta que describe la inspiración de la temporada.",
-        "ingredients": "Chocolate negro, chocolate con leche, crema, manteca, canela, extracto de clavo de olor, cardamomo, azúcar.",
+      "en": {
+        "name": "White Chocolate & Strawberry 3D Bar",
+        "shortDescription": "Solid white chocolate-style bar decorated with raised strawberry-flavored white chocolate hearts.",
+        "longDescription": "A solid white confectionery coating base, decorated with three-dimensional white coating hearts with ground freeze-dried strawberries incorporated into the mixture.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
-          "Canela",
-          "Clavo de olor",
-          "Cardamomo",
-          "Cacao negro"
+          "White coating",
+          "Strawberry"
         ]
       }
     },
-    category: 'Seasonal Collection',
-    flavor: 'Dark Chocolate',
-    price: 42.00,
-    image: 'assets/img/seasonal_box.png',
-    galleryImages: [
-      'assets/img/seasonal_box.png',
-      'assets/img/premium_box.png',
-      'assets/img/signature_box.png'
+    "category": "Chocolate Bars",
+    "flavor": "White Chocolate",
+    "flavors": [
+      "White Chocolate",
+      "Strawberry"
     ],
-    allergyTags: ['Dairy', 'Nuts'],
-    isBestSeller: false,
-    isSpecialCollection: true
+    "price": 20,
+    "image": "assets/img/mendiant-trio-04.png",
+    "galleryImages": [
+      "assets/img/mendiant-trio-04.png",
+      "assets/img/mendiant-trio-02.png"
+    ],
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
+  },
+  {
+    "id": 111,
+    "status": "available",
+    "variants": [],
+    "translations": {
+      "es": {
+        "name": "Barra Corazón Dubai",
+        "shortDescription": "Barra de chocolate amargo con forma de corazón y relleno Dubai.",
+        "longDescription": "Barra de chocolate amargo con forma de corazón y relleno Dubai.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
+        "flavorNotes": [
+          "Chocolate amargo",
+          "Relleno Dubai"
+        ]
+      },
+      "en": {
+        "name": "Heart-Shaped Dubai Bar",
+        "shortDescription": "Heart-shaped dark chocolate bar with Dubai filling.",
+        "longDescription": "Heart-shaped dark chocolate bar with Dubai filling.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
+        "flavorNotes": [
+          "Dark chocolate",
+          "Dubai filling"
+        ]
+      }
+    },
+    "category": "Chocolate Bars",
+    "flavor": "Dubai",
+    "price": 24,
+    "image": "assets/img/pistachio_bonbons.png",
+    "galleryImages": [
+      "assets/img/pistachio_bonbons.png",
+      "assets/img/dark_chocolate_bar.png"
+    ],
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
+  },
+  {
+    "id": 112,
+    "status": "available",
+    "variants": [],
+    "translations": {
+      "es": {
+        "name": "Barra con Diseño 3D de Chocolate Amargo",
+        "shortDescription": "Barra sólida de chocolate amargo decorada con diseños tridimensionales en relieve.",
+        "longDescription": "Barra sólida de chocolate amargo decorada con diseños tridimensionales en relieve.",
+        "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
+        "flavorNotes": [
+          "Chocolate amargo"
+        ]
+      },
+      "en": {
+        "name": "Dark Chocolate Bar with 3D Design",
+        "shortDescription": "Solid dark chocolate bar decorated with raised three-dimensional designs.",
+        "longDescription": "Solid dark chocolate bar decorated with raised three-dimensional designs.",
+        "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
+        "flavorNotes": [
+          "Dark chocolate"
+        ]
+      }
+    },
+    "category": "Chocolate Bars",
+    "flavor": "Dark Chocolate",
+    "price": 20,
+    "image": "assets/img/dark_chocolate_bar.png",
+    "galleryImages": [
+      "assets/img/dark_chocolate_bar.png",
+      "assets/img/classic_truffles.png"
+    ],
+    "allergyTags": [],
+    "isBestSeller": false,
+    "isSpecialCollection": false
   }
 ];

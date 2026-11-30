@@ -1094,7 +1094,7 @@ function getFilteredProducts() {
 
   // Flavor filter
   if (activeFlavors.length > 0) {
-    filtered = filtered.filter(p => activeFlavors.includes(p.flavor));
+    filtered = filtered.filter(p => getProductFlavors(p).some(flavor => activeFlavors.includes(flavor)));
   }
 
   // Search
@@ -1104,7 +1104,8 @@ function getFilteredProducts() {
       const english = localizedProduct(p, 'en');
       const spanish = localizedProduct(p, 'es');
       return [english.name, english.shortDescription, english.category, english.flavor,
-        spanish.name, spanish.shortDescription, spanish.category, spanish.flavor]
+        spanish.name, spanish.shortDescription, spanish.category, spanish.flavor,
+        ...getProductFlavors(p).flatMap(value => ['en', 'es'].map(language => catalogTaxonomyLabel('flavor', value, language)))]
         .some(text => text.toLowerCase().includes(q));
     });
   }
@@ -1156,8 +1157,11 @@ function validateCatalogTaxonomy(taxonomy = catalogTaxonomy, catalogProducts = p
       }
     });
     if (Array.isArray(catalogProducts)) catalogProducts.forEach(product => {
-      if (!product || !values.has(product[field])) {
-        const value = product && product[field];
+      if (field === 'flavor' && product && product.flavors !== undefined && !Array.isArray(product.flavors)) {
+        errors.push(`Product ${product.id}: flavors must be an array when present.`);
+      }
+      const memberships = product && field === 'flavor' ? getProductFlavors(product) : [product && product[field]];
+      for (const value of memberships) if (!values.has(value)) {
         const similar = typeof value === 'string' && normalized.get(value.trim().toLowerCase());
         errors.push(`Product ${product && product.id}: unknown ${field} ${JSON.stringify(value)}${similar ? `; expected ${JSON.stringify(similar)}` : ''}.`);
       }
@@ -1180,7 +1184,10 @@ function syncFilterControls() {
   const focusedGroup = active && active.closest('.filter-group[data-filter-field]');
   for (const field of ['category', 'flavor']) {
     const counts = new Map();
-    for (const product of products) counts.set(product[field], (counts.get(product[field]) || 0) + 1);
+    for (const product of products) {
+      const memberships = field === 'flavor' ? getProductFlavors(product) : [product[field]];
+      for (const value of memberships) counts.set(value, (counts.get(value) || 0) + 1);
+    }
     const entries = getCatalogTaxonomyEntries(field).filter(entry => counts.has(entry.value));
     const values = new Set(entries.map(entry => entry.value));
     // Retired definitions/products must not leave an invisible active filter behind.
@@ -1269,6 +1276,14 @@ function availabilityHTML(product) {
   return message ? `<p class="selection-status">${message}</p>` : '';
 }
 
+// Approved base prices are the minimum; adjustments are nonnegative USD.
+function formatCatalogBasePrice(product) {
+  const price = formatUsdCents(usdToCents(product.price));
+  const hasExtras = product.variants.some(group => group.options.some(option =>
+    isOptionAvailable(option) && option.priceAdjustment > 0));
+  return hasExtras ? catalogText('From {price}', { price }) : price;
+}
+
 function renderProductCard(product) {
   product = localizedProduct(product);
   return `
@@ -1283,7 +1298,7 @@ function renderProductCard(product) {
         <div class="product-card__tags">${allergyTagsHTML(product.allergyTags)}</div>
         ${availabilityHTML(product)}
         <div class="product-card__footer">
-          <span class="product-card__price">${formatUsdCents(usdToCents(product.price))}</span>
+          <span class="product-card__price">${formatCatalogBasePrice(product)}</span>
           <div class="product-card__actions">
             <button class="btn-add-to-cart" data-id="${product.id}" aria-label="${catalogText('Add {name} to selection', { name: product.name })}"${getAvailabilityMessage(product) ? ' disabled' : ''}>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
@@ -1310,7 +1325,7 @@ function renderBestSellerCard(product) {
         <p class="bestseller-card__desc">${product.shortDescription}</p>
         <div class="bestseller-card__tags">${allergyTagsHTML(product.allergyTags)}</div>
         ${availabilityHTML(product)}
-        <div class="bestseller-card__price">${formatUsdCents(usdToCents(product.price))}</div>
+        <div class="bestseller-card__price">${formatCatalogBasePrice(product)}</div>
         <button class="btn-add-to-cart btn-add-to-cart--light" data-id="${product.id}" aria-label="${catalogText('Add {name} to selection', { name: product.name })}"${getAvailabilityMessage(product) ? ' disabled' : ''}>
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
           ${catalogText('Add to Selection')}
@@ -1385,6 +1400,11 @@ function renderSpecialCollection() {
   const specialProducts = products.filter(p => p.isSpecialCollection);
   const track = document.getElementById('special-track');
   if (!track) return;
+  const section = document.getElementById('special-collection');
+  if (section) {
+    section.hidden = specialProducts.length === 0;
+    section.style.display = section.hidden ? 'none' : '';
+  }
   const active = document.activeElement;
   const focusedProductId = track.contains(active) ? active.getAttribute('data-id') : null;
 
@@ -1400,7 +1420,7 @@ function renderSpecialCollection() {
         <p class="special-item__desc">${p.shortDescription}</p>
         ${availabilityHTML(p)}
         <div class="special-item__footer">
-          <span class="special-item__price">${formatUsdCents(usdToCents(p.price))}</span>
+          <span class="special-item__price">${formatCatalogBasePrice(p)}</span>
           <button class="btn-details btn-details--mini" data-id="${p.id}" aria-label="${catalogText('View details for {name}', { name: p.name })}">${catalogText('Details')}</button>
         </div>
       </div>
@@ -1678,8 +1698,9 @@ function updateModalConfiguration(showErrors = false) {
     inputs.forEach(input => input.setAttribute('aria-invalid', message ? 'true' : 'false'));
   }
   const price = document.getElementById('modal-price');
-  price.textContent = formatUsdCents(result.unitPriceCents === undefined
-    ? usdToCents(product.price) : result.unitPriceCents);
+  const unconfigured = !configuration.some(group => group.optionIds.length);
+  price.textContent = unconfigured || result.unitPriceCents === undefined
+    ? formatCatalogBasePrice(product) : formatUsdCents(result.unitPriceCents);
   const button = document.getElementById('modal-add-to-cart');
   button.disabled = Boolean(availability);
   const status = document.getElementById('modal-selection-message');
@@ -1721,7 +1742,7 @@ function openProductModal(productId, trigger = null) {
 
   // Populate modal fields
   document.getElementById('modal-title').textContent = product.name;
-  document.getElementById('modal-price').textContent = formatUsdCents(usdToCents(product.price));
+  document.getElementById('modal-price').textContent = formatCatalogBasePrice(product);
   document.getElementById('modal-description').textContent = product.longDescription;
   document.getElementById('modal-tags').innerHTML = allergyTagsHTML(product.allergyTags) + 
     `<a href="#" class="modal-allergy-link" data-bs-toggle="modal" data-bs-target="#allergiesModal">${catalogText('Allergies information')}</a>`;
@@ -1732,6 +1753,13 @@ function openProductModal(productId, trigger = null) {
   const carouselInner = document.getElementById('modal-carousel-inner');
   const carouselIndicators = document.getElementById('modal-carousel-indicators');
   const carouselThumbs = document.getElementById('modal-thumbnails');
+  const singlePhoto = product.galleryImages.length < 2;
+  const galleryControls = document.querySelectorAll('#modalCarousel .carousel-control-prev, #modalCarousel .carousel-control-next');
+  for (const control of [carouselIndicators, carouselThumbs, ...galleryControls]) {
+    if (!control) continue;
+    control.hidden = singlePhoto;
+    control.style.display = singlePhoto ? 'none' : '';
+  }
   carouselInner.innerHTML = product.galleryImages.map((img, idx) => `
     <div class="carousel-item ${idx === 0 ? 'active' : ''}">
       <img src="${img}" class="d-block w-100 modal-carousel-img" alt="${catalogText('{name} — photo {number}', { name: product.name, number: idx + 1 })}">

@@ -2,6 +2,8 @@
 
 // CAT-IMP-004 / CAT-REF-001: interface translations and language behavior; product texts live in products.js.
 const CATALOG_ES = Object.freeze({
+  "From {price}": "Desde {price}",
+  "Ingredient and allergen information is pending review. Please contact Montfrut for verified information about a specific product.": "La información de ingredientes y alérgenos está pendiente de revisión. Consultá a Montfrut para obtener información verificada sobre un producto específico.",
   "Statistics preferences": "Preferencias de estadísticas",
   "We use optional statistics to understand visits to the catalog. Google Analytics loads only if you accept. You can change your choice in Privacy.": "Usamos estadísticas opcionales para conocer las visitas al catálogo. Google Analytics solo se carga si aceptás. Podés cambiar tu elección en Privacidad.",
   "Accept statistics": "Aceptar estadísticas",
@@ -16,8 +18,8 @@ const CATALOG_ES = Object.freeze({
   "Catalog language": "Idioma del catálogo",
   "Language changes apply only to this visit because saving is unavailable.": "El idioma se mantendrá solo durante esta visita porque no se puede guardar.",
   "Montfrut - Artisan Chocolate Catalog": "Montfrut - Catálogo de chocolates artesanales",
-  "Montfrut - Premium artisan chocolates handcrafted with the finest ingredients. Discover our full catalog of bonbons, truffles, bars, and gift boxes.": "Montfrut - Chocolates artesanales prémium elaborados con los mejores ingredientes. Descubrí nuestro catálogo de bombones, trufas, tabletas y cajas de regalo.",
-  "Montfrut, artisan chocolate, handcrafted bonbons, gourmet truffles, chocolate gift boxes, premium chocolate catalog": "Montfrut, chocolate artesanal, bombones artesanales, trufas gourmet, cajas de chocolates para regalo, catálogo de chocolates prémium",
+  "Montfrut - Explore our catalog of chocolate bars, bonbons, hearts, cups, and mendiants.": "Montfrut - Explorá nuestro catálogo de barras de chocolate, bombones, corazones, vasitos y mendiants.",
+  "Montfrut, chocolate bars, chocolate bonbons, chocolate hearts, chocolate cups, mendiants, Dubai chocolate": "Montfrut, barras de chocolate, bombones de chocolate, corazones de chocolate, vasitos de chocolate, mendiants, chocolate Dubai",
   "Discover our collection of premium artisan chocolates. Handcrafted with passion and the finest ingredients.": "Descubrí nuestra colección de chocolates artesanales prémium. Elaborados con pasión y los mejores ingredientes.",
   "Open filters menu": "Abrir menú de filtros",
   "Main navigation": "Navegación principal",
@@ -102,16 +104,10 @@ const CATALOG_ES = Object.freeze({
   "Close": "Cerrar",
   "Dismiss notification": "Cerrar notificación",
   "Product added to selection.": "Producto agregado a la selección.",
-  "At Montfrut, we take food safety seriously. Please be aware that our products are handcrafted in a facility that processes common allergens.": "En Montfrut nos tomamos en serio la seguridad alimentaria. Tené en cuenta que nuestros productos se elaboran artesanalmente en un establecimiento que procesa alérgenos comunes.",
   "Dairy:": "Lácteos:",
-  "Many of our chocolates contain cream and butter.": "Muchos de nuestros chocolates contienen crema y manteca.",
   "Nuts:": "Frutos secos:",
-  "We use hazelnuts, pistachios, and almonds in various recipes.": "Usamos avellanas, pistachos y almendras en distintas recetas.",
   "Soy:": "Soja:",
-  "Some ingredients may contain soy lecithin as an emulsifier.": "Algunos ingredientes pueden contener lecitina de soja como emulsionante.",
   "Gluten:": "Gluten:",
-  "While many products are gluten-free, cross-contamination is possible.": "Aunque muchos productos no contienen gluten, puede producirse contaminación cruzada.",
-  "For specific ingredient questions, please check the details of each individual product or contact our team.": "Para consultas sobre ingredientes específicos, revisá los detalles de cada producto o contactá a nuestro equipo.",
   "Commercial terms": "Condiciones comerciales",
   "The inquiry changed. Please review it and try again.": "La consulta cambió. Revisala y volvé a intentarlo.",
   "Close consent dialog": "Cerrar consentimiento",
@@ -235,7 +231,7 @@ function catalogAssetUrl(path) {
 function catalogSeo(language = catalogLanguage) {
   const url = 'https://montfrut.com' + catalogPath(language);
   const title = catalogText('Montfrut - Artisan Chocolate Catalog', {}, language);
-  const description = catalogText('Montfrut - Premium artisan chocolates handcrafted with the finest ingredients. Discover our full catalog of bonbons, truffles, bars, and gift boxes.', {}, language);
+  const description = catalogText('Montfrut - Explore our catalog of chocolate bars, bonbons, hearts, cups, and mendiants.', {}, language);
   return {
     url, title, description, locale: language === 'es' ? 'es_US' : 'en_US',
     structured: {
@@ -299,6 +295,11 @@ function catalogTaxonomyLabel(field, value, language = catalogLanguage) {
   if (typeof label?.[language] === 'string' && label[language].trim()) return label[language];
   if (typeof label?.en === 'string' && label.en.trim()) return label.en;
   return value; // Preserve an unknown identifier; validation reports the data problem.
+}
+
+// Optional multi-flavor membership never removes the legacy primary flavor.
+function getProductFlavors(product) {
+  return [...new Set([product.flavor, ...(Array.isArray(product.flavors) ? product.flavors : [])])];
 }
 
 function localizedProduct(product, language = catalogLanguage) {
