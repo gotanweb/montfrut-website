@@ -660,6 +660,13 @@ function selectionElement(tag, className, text) {
   return element;
 }
 
+function selectionPriceLine(label, cents, fallback = SELECTION_COPY.unavailable) {
+  const line = selectionElement('p', 'selection-panel__price', `${label}: `);
+  const monetary = isStoredCentAmount(cents);
+  line.appendChild(selectionElement('span', monetary ? 'catalog-money' : '', monetary ? formatUsdCents(cents) : fallback));
+  return line;
+}
+
 function selectionAction(action, key, text, label, disabled = false) {
   const button = selectionElement('button', 'selection-panel__action', text);
   button.type = 'button';
@@ -709,12 +716,19 @@ function renderMySelection(focusKey = null, focusAction = null) {
       if (issue.code === 'price_changed') continue;
       content.appendChild(selectionElement('p', 'selection-panel__notice', SELECTION_COPY.issues[issue.code] || SELECTION_COPY.invalidAction));
     }
-    if (item.priceChanged) content.appendChild(selectionElement('p', 'selection-panel__notice',
-      `${SELECTION_COPY.priceUpdated}: ${formatUsdCents(item.referenceUnitPriceCents)} → ${formatUsdCents(item.currentUnitPriceCents)}.`));
+    if (item.priceChanged) {
+      const notice = selectionElement('p', 'selection-panel__notice', `${SELECTION_COPY.priceUpdated}: `);
+      notice.appendChild(selectionElement('span', 'catalog-money', formatUsdCents(item.referenceUnitPriceCents)));
+      notice.appendChild(document.createTextNode(' → '));
+      notice.appendChild(selectionElement('span', 'catalog-money', formatUsdCents(item.currentUnitPriceCents)));
+      notice.appendChild(document.createTextNode('.'));
+      content.appendChild(notice);
+    }
     if (!item.validForInquiry) content.appendChild(selectionElement('p', 'selection-panel__notice', SELECTION_COPY.excluded));
     const lineTotal = getSelectionLineTotalCents(item);
-    content.appendChild(selectionElement('p', 'selection-panel__price', `${SELECTION_COPY.unitPrice}: ${formatUsdCents(item.currentUnitPriceCents)}`));
-    content.appendChild(selectionElement('p', 'selection-panel__price', `${SELECTION_COPY.lineTotal}: ${lineTotal === null ? (item.currentUnitPriceCents === null ? SELECTION_COPY.unavailable : SELECTION_COPY.unsafe) : formatUsdCents(lineTotal)}`));
+    content.appendChild(selectionPriceLine(SELECTION_COPY.unitPrice, item.currentUnitPriceCents));
+    content.appendChild(selectionPriceLine(SELECTION_COPY.lineTotal, lineTotal,
+      item.currentUnitPriceCents === null ? SELECTION_COPY.unavailable : SELECTION_COPY.unsafe));
     const controls = selectionElement('div', 'selection-panel__controls');
     const quantity = selectionElement('div', 'selection-panel__quantity');
     quantity.setAttribute('role', 'group'); quantity.setAttribute('aria-label', `${SELECTION_COPY.quantity}: ${name}`);
@@ -737,6 +751,7 @@ function renderMySelection(focusKey = null, focusAction = null) {
   const summary = getSelectionSummary(review);
   document.getElementById('selection-valid-units').textContent = summary.validUnits;
   document.getElementById('selection-subtotal').textContent = summary.subtotalCents === null ? SELECTION_COPY.unavailable : formatUsdCents(summary.subtotalCents);
+  document.getElementById('selection-subtotal').classList.toggle('catalog-money', summary.subtotalCents !== null);
   const subtotalMessage = document.getElementById('selection-subtotal-message');
   subtotalMessage.textContent = summary.subtotalCents === null ? SELECTION_COPY.unsafe : '';
   subtotalMessage.hidden = summary.subtotalCents !== null;
@@ -1284,8 +1299,18 @@ function formatCatalogBasePrice(product) {
   return hasExtras ? catalogText('From {price}', { price }) : price;
 }
 
+function productSelectionAction(product) {
+  const requiresOptions = product.variants.some(group => group.required);
+  return {
+    requiresOptions,
+    text: catalogText(requiresOptions ? 'Choose options' : 'Add to Selection'),
+    label: catalogText(requiresOptions ? 'Choose options for {name}' : 'Add {name} to selection', { name: product.name })
+  };
+}
+
 function renderProductCard(product) {
   product = localizedProduct(product);
+  const action = productSelectionAction(product);
   return `
     <div class="product-card" data-id="${product.id}">
       <div class="product-card__img-wrap">
@@ -1300,9 +1325,9 @@ function renderProductCard(product) {
         <div class="product-card__footer">
           <span class="product-card__price">${formatCatalogBasePrice(product)}</span>
           <div class="product-card__actions">
-            <button class="btn-add-to-cart" data-id="${product.id}" aria-label="${catalogText('Add {name} to selection', { name: product.name })}"${getAvailabilityMessage(product) ? ' disabled' : ''}>
+            <button class="btn-add-to-cart" data-id="${product.id}" aria-label="${action.label}"${action.requiresOptions ? ' data-focus-options' : ''}${getAvailabilityMessage(product) ? ' disabled' : ''}>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-              ${catalogText('Add to Selection')}
+              ${action.text}
             </button>
             <button class="btn-details" data-id="${product.id}" aria-label="${catalogText('View details for {name}', { name: product.name })}">${catalogText('Details')}</button>
           </div>
@@ -1314,6 +1339,7 @@ function renderProductCard(product) {
 
 function renderBestSellerCard(product) {
   product = localizedProduct(product);
+  const action = productSelectionAction(product);
   return `
     <div class="bestseller-card">
       <div class="bestseller-card__badge">${catalogText('BEST SELLER')}</div>
@@ -1326,9 +1352,9 @@ function renderBestSellerCard(product) {
         <div class="bestseller-card__tags">${allergyTagsHTML(product.allergyTags)}</div>
         ${availabilityHTML(product)}
         <div class="bestseller-card__price">${formatCatalogBasePrice(product)}</div>
-        <button class="btn-add-to-cart btn-add-to-cart--light" data-id="${product.id}" aria-label="${catalogText('Add {name} to selection', { name: product.name })}"${getAvailabilityMessage(product) ? ' disabled' : ''}>
+        <button class="btn-add-to-cart btn-add-to-cart--light" data-id="${product.id}" aria-label="${action.label}"${action.requiresOptions ? ' data-focus-options' : ''}${getAvailabilityMessage(product) ? ' disabled' : ''}>
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-          ${catalogText('Add to Selection')}
+          ${action.text}
         </button>
         <button class="btn-details btn-details--light mt-2" data-id="${product.id}" aria-label="${catalogText('View details for {name}', { name: product.name })}">${catalogText('Details')}</button>
       </div>
@@ -1620,13 +1646,22 @@ function restoreProductModalFocus() {
   });
 }
 
+function updateVariantOptionPresentation({ option, text, price, status, input }) {
+  text.textContent = variantLabel(option.label);
+  const cents = usdToCents(option.priceAdjustment);
+  price.hidden = cents === null || cents === 0;
+  price.textContent = price.hidden ? '' : `+ ${formatUsdCents(cents)}`;
+  status.hidden = !input.disabled;
+  status.textContent = input.disabled ? catalogText('Unavailable') : '';
+}
+
 function renderVariantControls(product) {
-  const container = document.getElementById('modal-variants');
+  const container = document.getElementById('modal-variant-controls');
   container.replaceChildren();
   modalSelection = { productId: product.id, groups: [], attempted: false };
   product.variants.forEach((group, groupIndex) => {
     const fieldset = document.createElement('fieldset');
-    fieldset.className = 'selection-variant-group';
+    fieldset.className = `selection-variant-group${group.required ? ' selection-variant-group--required' : ''}`;
     fieldset.disabled = product.status !== 'available';
     fieldset.tabIndex = -1;
     const legend = document.createElement('legend');
@@ -1658,20 +1693,30 @@ function renderVariantControls(product) {
       input.disabled = !isOptionAvailable(option);
       input.setAttribute('aria-describedby', `${hint.id} ${error.id}`);
       input.addEventListener('change', () => updateModalConfiguration());
+      const content = document.createElement('span');
+      content.className = 'selection-variant-option__content';
       const text = document.createElement('span');
-      const price = isOptionAvailable(option) ? ` (+${formatUsdCents(usdToCents(option.priceAdjustment))})` : '';
-      text.textContent = `${variantLabel(option.label)}${price}${input.disabled ? ` — ${catalogText('Unavailable')}` : ''}`;
+      text.className = 'selection-variant-option__label';
+      const price = document.createElement('strong');
+      price.className = 'selection-variant-option__price';
+      const status = document.createElement('span');
+      status.className = 'selection-variant-option__status';
+      const presentation = { option, text, price, status, input };
+      updateVariantOptionPresentation(presentation);
       label.appendChild(input);
-      label.appendChild(text);
+      content.appendChild(text);
+      content.appendChild(price);
+      content.appendChild(status);
+      label.appendChild(content);
       fieldset.appendChild(label);
       controls.inputs.push(input);
-      controls.labels.push({ option, text, input });
+      controls.labels.push(presentation);
     });
     fieldset.appendChild(error);
     container.appendChild(fieldset);
     modalSelection.groups.push(controls);
   });
-  container.hidden = product.variants.length === 0;
+  document.getElementById('modal-variants').hidden = product.variants.length === 0;
   updateModalConfiguration();
 }
 
@@ -1786,6 +1831,18 @@ function openProductModal(productId, trigger = null) {
   // Show modal
   const modalEl = document.getElementById('productModal');
   const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+  modalEl._catalogFocusOptions = Boolean(trigger && trigger.hasAttribute('data-focus-options'));
+  if (!modalEl._catalogOptionsFocusBound) {
+    modalEl.addEventListener('shown.bs.modal', () => {
+      const focusOptions = modalEl._catalogFocusOptions;
+      modalEl._catalogFocusOptions = false;
+      const section = document.getElementById('modal-variants');
+      if (!focusOptions || selectionEditKey || section.hidden) return;
+      document.getElementById('modal-variants-title').focus({ preventScroll: true });
+      section.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
+    });
+    modalEl._catalogOptionsFocusBound = true;
+  }
   const carouselEl = document.getElementById('modalCarousel');
   if (carouselEl && carouselThumbs && !carouselEl._thumbsBound) {
     carouselEl.addEventListener('slide.bs.carousel', event => {
@@ -1872,7 +1929,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('productModal').addEventListener('hidden.bs.modal', () => {
     modalSelection = null;
     selectionEditKey = null;
-    document.getElementById('modal-variants').replaceChildren();
+    document.getElementById('modal-variant-controls').replaceChildren();
     document.getElementById('modal-add-to-cart').disabled = true;
     restoreProductModalFocus();
   });

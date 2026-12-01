@@ -2,6 +2,9 @@
 
 // CAT-IMP-004 / CAT-REF-001: interface translations and language behavior; product texts live in products.js.
 const CATALOG_ES = Object.freeze({
+  "Choose your options": "Elegí tus opciones",
+  "Choose options": "Elegir opciones",
+  "Choose options for {name}": "Elegir opciones para {name}",
   "From {price}": "Desde {price}",
   "Ingredient and allergen information is pending review. Please contact Montfrut for verified information about a specific product.": "La información de ingredientes y alérgenos está pendiente de revisión. Consultá a Montfrut para obtener información verificada sobre un producto específico.",
   "Statistics preferences": "Preferencias de estadísticas",
@@ -379,10 +382,7 @@ function refreshProductLanguage() {
     legend.textContent = `${variantLabel(group.label)} (${catalogText(group.required ? 'Required' : 'Optional')})`;
     hint.textContent = catalogText(group.selection === 'single' ? 'Choose one option.' : 'Choose one or more options.');
     if (!group.required) hint.textContent += ` ${catalogText('You may leave this group unselected.')}`;
-    for (const { option, text, input } of labels) {
-      const price = isOptionAvailable(option) ? ` (+${formatUsdCents(usdToCents(option.priceAdjustment))})` : '';
-      text.textContent = `${variantLabel(option.label)}${price}${input.disabled ? ` — ${catalogText('Unavailable')}` : ''}`;
-    }
+    for (const presentation of labels) updateVariantOptionPresentation(presentation);
   }
   const button = document.getElementById('modal-add-to-cart');
   document.getElementById('modal-selection-action-label').textContent = selectionEditKey ? SELECTION_COPY.save : SELECTION_COPY.add;

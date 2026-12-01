@@ -52,7 +52,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="{{CATALOG_STYLES_PATH}}?v=2.5">
+  <link rel="stylesheet" href="{{CATALOG_STYLES_PATH}}?v=2.7">
 
   <!-- Structured Data (JSON-LD) -->
   <!-- CATALOG_STRUCTURED_DATA -->
@@ -499,7 +499,7 @@
     </div>
     <div class="selection-panel__summary">
       <p><span>Valid units</span> <strong id="selection-valid-units">0</strong></p>
-      <p><span>Estimated subtotal</span> <strong id="selection-subtotal">$0.00</strong></p>
+      <p><span>Estimated subtotal</span> <strong id="selection-subtotal" class="catalog-money">$0.00</strong></p>
       <p id="selection-subtotal-message" class="selection-panel__notice" hidden></p>
       <small>Estimated prices exclude taxes, delivery and other charges. Montfrut will confirm final pricing and availability.</small>
       <button id="selection-clear" type="button" class="btn-details" hidden>Clear selection</button>
@@ -556,6 +556,12 @@
             <div class="col-md-6">
               <p class="modal-price" id="modal-price" aria-live="polite" aria-label="Unit price in USD">$0.00</p>
 
+              <p id="selection-edit-note" class="modal-text" hidden></p>
+              <section id="modal-variants" class="modal-options" aria-labelledby="modal-variants-title" hidden>
+                <h4 id="modal-variants-title" class="modal-options__title" tabindex="-1">Choose your options</h4>
+                <div id="modal-variant-controls"></div>
+              </section>
+
               <p class="modal-section-label">Description</p>
               <p class="modal-text" id="modal-description"></p>
 
@@ -568,8 +574,6 @@
               <p class="modal-section-label">Ingredients</p>
               <p class="modal-text" id="modal-ingredients"></p>
 
-              <p id="selection-edit-note" class="modal-text" hidden></p>
-              <div id="modal-variants" hidden></div>
               <p id="modal-selection-message" class="selection-validation" role="status" aria-live="polite" hidden></p>
             </div>
 
@@ -665,8 +669,8 @@
 
   <!-- Montfrut Scripts -->
   <script src="/catalog/js/products.js?v=2.6"></script>
-  <script src="/catalog/js/translations.js?v=2.6"></script>
-  <script src="/catalog/js/scripts.js?v=2.6"></script>
+  <script src="/catalog/js/translations.js?v=2.7"></script>
+  <script src="/catalog/js/scripts.js?v=2.7"></script>
 
   <script src="/links/assets/js/consent.js"></script>
   <script src="/catalog/js/analytics.js?v=1.0"></script>

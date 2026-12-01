@@ -150,6 +150,38 @@ html { scroll-padding-bottom: var(--catalog-analytics-space, 0px); }
   .selection-panel, .selection-panel * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
+/* CAT-UX-001: customization and monetary presentation only. */
+.modal-options {
+  --catalog-option-price: #b63832; /* Darker fiery coral: 5.11:1 on almond cream. */
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0.875rem;
+  border: 1px solid var(--midnight-blue);
+  border-radius: 8px;
+  background: var(--almond-cream);
+}
+.modal-options[hidden],
+.selection-variant-option [hidden] { display: none !important; }
+.modal-options__title { margin: 0 0 0.75rem; color: var(--midnight-blue); font: 700 1rem/1.4 var(--font-ui); }
+.modal-options__title:focus { outline: 2px solid var(--midnight-blue); outline-offset: 4px; }
+.modal-options .selection-variant-group { margin: 0.75rem 0 0; }
+.modal-options .selection-variant-group--required { border-left: 3px solid var(--midnight-blue); }
+.selection-variant-option__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+  flex: 1;
+}
+.selection-variant-option__label { min-width: 0; overflow-wrap: anywhere; }
+.selection-variant-option__price { color: var(--catalog-option-price); white-space: nowrap; }
+.selection-variant-option__status { grid-column: 1 / -1; color: var(--midnight-blue); font-size: 0.8125rem; }
+.catalog-money,
+.selection-variant-option__price { font-family: var(--font-ui); font-weight: 600; font-variant-numeric: tabular-nums; }
+#selection-subtotal.catalog-money,
+.selection-variant-option__price { font-weight: 700; }
+
 /* CAT-IMP-002B: isolated variant controls and unavailable selection states. */
 .selection-variant-group {
   min-width: 0;
@@ -173,6 +205,7 @@ html { scroll-padding-bottom: var(--catalog-analytics-space, 0px); }
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.35rem 0;
+  min-height: 44px;
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
@@ -1078,7 +1111,8 @@ a {
 }
 
 .special-item__price {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--midnight-blue);
@@ -1243,7 +1277,8 @@ a {
 }
 
 .bestseller-card__price {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 1.5rem;
   font-weight: 700;
   color: #fff;
@@ -1402,7 +1437,8 @@ a {
 }
 
 .product-card__price {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--midnight-blue);
@@ -1590,7 +1626,8 @@ a {
 }
 
 .modal-price {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--midnight-blue);
