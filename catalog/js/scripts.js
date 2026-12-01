@@ -1697,7 +1697,7 @@ function renderVariantControls(product) {
       content.className = 'selection-variant-option__content';
       const text = document.createElement('span');
       text.className = 'selection-variant-option__label';
-      const price = document.createElement('strong');
+      const price = document.createElement('span');
       price.className = 'selection-variant-option__price';
       const status = document.createElement('span');
       status.className = 'selection-variant-option__status';
@@ -1831,17 +1831,15 @@ function openProductModal(productId, trigger = null) {
   // Show modal
   const modalEl = document.getElementById('productModal');
   const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-  modalEl._catalogFocusOptions = Boolean(trigger && trigger.hasAttribute('data-focus-options'));
-  if (!modalEl._catalogOptionsFocusBound) {
-    modalEl.addEventListener('shown.bs.modal', () => {
-      const focusOptions = modalEl._catalogFocusOptions;
-      modalEl._catalogFocusOptions = false;
-      const section = document.getElementById('modal-variants');
-      if (!focusOptions || selectionEditKey || section.hidden) return;
-      document.getElementById('modal-variants-title').focus({ preventScroll: true });
-      section.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
-    });
-    modalEl._catalogOptionsFocusBound = true;
+  const resetScroll = () => {
+    modalEl.scrollTop = 0;
+    const body = modalEl.querySelector('.modal-body');
+    if (body) body.scrollTop = 0;
+  };
+  resetScroll();
+  if (!modalEl._catalogTopBound) {
+    modalEl.addEventListener('shown.bs.modal', resetScroll);
+    modalEl._catalogTopBound = true;
   }
   const carouselEl = document.getElementById('modalCarousel');
   if (carouselEl && carouselThumbs && !carouselEl._thumbsBound) {

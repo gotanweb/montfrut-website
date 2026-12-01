@@ -119,7 +119,7 @@ html { scroll-padding-bottom: var(--catalog-analytics-space, 0px); }
 .selection-panel__line { display: flex; gap: 0.75rem; padding: 1rem 0; border-bottom: 1px solid var(--color-sidebar-border); }
 .selection-panel__image { width: 72px; height: 72px; flex: 0 0 72px; object-fit: cover; border-radius: 6px; }
 .selection-panel__content { min-width: 0; flex: 1; }
-.selection-panel h3 { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 600; margin: 0 0 0.5rem; }
+.selection-panel h3 { font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; margin: 0 0 0.5rem; }
 .selection-panel__variants,
 .selection-panel__price { font-size: 0.8125rem; margin: 0.3rem 0; }
 .selection-panel__notice { color: var(--color-text-primary); font-size: 0.8125rem; padding: 0.5rem; margin: 0.5rem 0; background: var(--color-accent-light); border-left: 3px solid var(--midnight-blue); }
@@ -150,45 +150,49 @@ html { scroll-padding-bottom: var(--catalog-analytics-space, 0px); }
   .selection-panel, .selection-panel * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
-/* CAT-UX-001: customization and monetary presentation only. */
+/* CAT-UX-001-R1: compact options and scoped monetary presentation. */
 .modal-options {
-  --catalog-option-price: #b63832; /* Darker fiery coral: 5.11:1 on almond cream. */
   min-width: 0;
-  margin: 1rem 0;
-  padding: 0.875rem;
-  border: 1px solid var(--midnight-blue);
-  border-radius: 8px;
-  background: var(--almond-cream);
+  margin: 0.65rem 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 .modal-options[hidden],
 .selection-variant-option [hidden] { display: none !important; }
-.modal-options__title { margin: 0 0 0.75rem; color: var(--midnight-blue); font: 700 1rem/1.4 var(--font-ui); }
+.modal-options__title { margin: 0 0 0.35rem; color: var(--midnight-blue); font: 700 1rem/1.4 var(--font-display); }
 .modal-options__title:focus { outline: 2px solid var(--midnight-blue); outline-offset: 4px; }
-.modal-options .selection-variant-group { margin: 0.75rem 0 0; }
-.modal-options .selection-variant-group--required { border-left: 3px solid var(--midnight-blue); }
+.modal-options .selection-variant-group { margin: 0.5rem 0 0; }
 .selection-variant-option__content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
+  display: block;
   min-width: 0;
   flex: 1;
 }
 .selection-variant-option__label { min-width: 0; overflow-wrap: anywhere; }
-.selection-variant-option__price { color: var(--catalog-option-price); white-space: nowrap; }
-.selection-variant-option__status { grid-column: 1 / -1; color: var(--midnight-blue); font-size: 0.8125rem; }
+.selection-variant-option__price { display: inline-block; margin-inline-start: 0.45em; white-space: nowrap; }
+.selection-variant-option__status { margin-inline-start: 0.45em; color: var(--midnight-blue); font-size: 0.8125rem; }
 .catalog-money,
-.selection-variant-option__price { font-family: var(--font-ui); font-weight: 600; font-variant-numeric: tabular-nums; }
-#selection-subtotal.catalog-money,
-.selection-variant-option__price { font-weight: 700; }
+.selection-variant-option__price { font-family: var(--font-display); color: var(--color-price); font-size: max(0.75rem, 0.9em); font-variant-numeric: tabular-nums; }
+.catalog-money { font-weight: 600; }
+#selection-subtotal.catalog-money { font-weight: 700; }
+.selection-variant-option__price { font-weight: 400; }
+/* The panel surface is translucent; this coral also passes over its darkest composite. */
+.selection-panel .catalog-money { color: #ac332d; }
+.modal-options .selection-validation,
+.modal-product:has(.selection-variant-group[aria-invalid="true"]) #modal-selection-message {
+  color: var(--color-price);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  margin: 0.35rem 0;
+}
 
 /* CAT-IMP-002B: isolated variant controls and unavailable selection states. */
 .selection-variant-group {
   min-width: 0;
-  margin: 1rem 0;
-  padding: 0.75rem;
-  border: 1px solid var(--color-sidebar-border);
-  border-radius: 6px;
+  margin: 0.5rem 0;
+  padding: 0.4rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-sidebar-border);
 }
 
 .selection-variant-group legend {
@@ -264,6 +268,7 @@ html { scroll-padding-bottom: var(--catalog-analytics-space, 0px); }
   --color-footer-bg: var(--blood-crimson);
   --color-text-primary: var(--midnight-blue);
   --color-text-muted: var(--steel-teal);
+  --color-price: #b63832;
   --color-accent: var(--desert-sand);
   --color-accent-light: var(--vanilla-cream);
   --color-btn-primary: var(--midnight-blue);
@@ -279,7 +284,7 @@ html { scroll-padding-bottom: var(--catalog-analytics-space, 0px); }
   --color-special-border: rgba(193, 147, 91, 0.3);
 
   /* Typography */
-  --font-display: 'Playfair Display', Georgia, serif;
+  --font-display: 'Lora', Georgia, serif;
   --font-ui: 'Montserrat', system-ui, sans-serif;
 
   /* Spacing */
@@ -654,7 +659,7 @@ a {
 }
 
 .filter-sidebar__title {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -675,7 +680,7 @@ a {
 }
 
 .filter-group__heading {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -799,7 +804,7 @@ a {
 }
 
 .offcanvas-filters .offcanvas-title {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -941,7 +946,7 @@ a {
 }
 
 .special-section__label {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -1111,11 +1116,11 @@ a {
 }
 
 .special-item__price {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-size: 0.9rem;
+  font-size: 0.81rem;
   font-weight: 700;
-  color: var(--midnight-blue);
+  color: var(--color-price);
 }
 
 .special-item__footer {
@@ -1277,11 +1282,16 @@ a {
 }
 
 .bestseller-card__price {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--coral-blush);
+  align-self: flex-start;
+  width: fit-content;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--blood-crimson);
 }
 
 /* Buttons inside bestseller */
@@ -1437,11 +1447,11 @@ a {
 }
 
 .product-card__price {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-size: 1.125rem;
+  font-size: 1.0125rem;
   font-weight: 700;
-  color: var(--midnight-blue);
+  color: var(--color-price);
 }
 
 .product-card__actions {
@@ -1626,15 +1636,15 @@ a {
 }
 
 .modal-price {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  color: var(--midnight-blue);
+  color: var(--color-price);
 }
 
 .modal-section-label {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -1703,7 +1713,7 @@ a {
 }
 
 .montfrut-toast .toast-header .toast-title {
-  font-family: var(--font-ui);
+  font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -1957,7 +1967,7 @@ a {
   --card-radius: 8px;
   --card-shadow: 0 10px 30px rgba(13, 30, 50, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.78);
   --card-shadow-hover: 0 18px 42px rgba(13, 30, 50, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --font-accent: 'Lora', Georgia, serif;
+  --font-accent: var(--font-display);
 }
 
 body {
@@ -2115,7 +2125,7 @@ body {
 .product-card__price {
   display: block;
   margin-bottom: 0.65rem;
-  font-size: 1.22rem;
+  font-size: 1.098rem;
 }
 
 .product-card__actions {
@@ -2430,7 +2440,7 @@ body {
   }
 
   .special-item__price {
-    font-size: 0.85rem;
+    font-size: 0.765rem;
   }
 
   .catalog-grid-wrap {
@@ -2497,7 +2507,7 @@ body {
 
   .product-card__price {
     margin-bottom: 0.45rem;
-    font-size: 1.05rem;
+    font-size: 0.945rem;
   }
 
   .product-card__actions {
@@ -2533,7 +2543,7 @@ body {
   }
 
   .bestseller-card__price {
-    font-size: 1.18rem;
+    font-size: 1.062rem;
   }
 
   .modal-product .modal-dialog {
@@ -2745,7 +2755,7 @@ body {
   }
 
   .product-card__price {
-    font-size: 1.1rem;
+    font-size: 0.99rem;
     font-weight: 700;
   }
 
