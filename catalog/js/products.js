@@ -115,6 +115,7 @@ const catalogTaxonomy = {
 };
 
 const products = [
+  //--Large Dubai Bar
   {
     "id": 101,
     "status": "available",
@@ -144,16 +145,15 @@ const products = [
     "category": "Chocolate Bars",
     "flavor": "Dubai",
     "price": 24,
-    "image": "assets/img/dark_chocolate_bar.png",
+    "image": "assets/img/dubai bar.webp",
     "galleryImages": [
-      "assets/img/dark_chocolate_bar.png",
-      "assets/img/mendiant-trio-03.png",
-      "assets/img/hazelnut_bonbons.png"
+      "assets/img/dubai bar.webp"
     ],
-    "allergyTags": [],
-    "isBestSeller": false,
+    "allergyTags": ["Dairy","Nuts"],
+    "isBestSeller": true,
     "isSpecialCollection": false
   },
+ //--Mendiant Trio x6
   {
     "id": 102,
     "status": "available",
@@ -190,16 +190,16 @@ const products = [
       "Dark Chocolate"
     ],
     "price": 25,
-    "image": "assets/img/mendiant-trio-01.png",
+    "image": "assets/img/mendiant-trio-01.webp",
     "galleryImages": [
-      "assets/img/mendiant-trio-01.png",
-      "assets/img/mendiant-trio-03.png",
-      "assets/img/mendiant-trio-04.png"
+      "assets/img/mendiant-trio-02.webp",
+      "assets/img/mendiant-trio-01.webp"
     ],
-    "allergyTags": [],
-    "isBestSeller": false,
+    "allergyTags": ["Nuts","Berries","Seeds"],
+    "isBestSeller": true,
     "isSpecialCollection": false
   },
+  //--Dubai Bombons
   {
     "id": 103,
     "status": "available",
@@ -268,16 +268,18 @@ const products = [
     "category": "Chocolate Bonbons",
     "flavor": "Dubai",
     "price": 24,
-    "image": "assets/img/hazelnut_bonbons.png",
+    "image": "assets/img/dubai bombons-01.webp",
     "galleryImages": [
-      "assets/img/hazelnut_bonbons.png",
-      "assets/img/pistachio_bonbons.png",
-      "assets/img/classic_truffles.png"
+      "assets/img/dubai bombons-01.webp",
+      "assets/img/dubai bombons-02.webp",
+      "assets/img/dubai bombons-03.webp",
+      "assets/img/dubai bombons-04.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
-    "isSpecialCollection": false
+    "isSpecialCollection": true
   },
+  //--Chocolate Bars with Toppings
   {
     "id": 104,
     "status": "available",
@@ -339,10 +341,11 @@ const products = [
       "Dried Fruit"
     ],
     "price": 15,
-    "image": "assets/img/mendiant-trio-03.png",
+    "image": "assets/img/driedbar-01.webp",
     "galleryImages": [
-      "assets/img/mendiant-trio-03.png",
-      "assets/img/dark_chocolate_bar.png"
+      "assets/img/driedbar-01.webp",
+      "assets/img/driedbar-02.webp",
+      "assets/img/driedbar-03.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
@@ -377,10 +380,10 @@ const products = [
     "category": "Chocolate Bars",
     "flavor": "Dubai",
     "price": 16,
-    "image": "assets/img/dark_chocolate_bar.png",
+    "image": "assets/img/dubai bar medium-01.webp",
     "galleryImages": [
-      "assets/img/dark_chocolate_bar.png",
-      "assets/img/hazelnut_bonbons.png"
+      "assets/img/dubai bar medium-01.webp",
+      "assets/img/dubai bar medium-02.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
@@ -447,13 +450,14 @@ const products = [
       "Dubai"
     ],
     "price": 25,
-    "image": "assets/img/mendiant-trio-02.png",
+    "image": "assets/img/3d heart-01.webp",
     "galleryImages": [
-      "assets/img/mendiant-trio-02.png",
-      "assets/img/pistachio_bonbons.png"
+      "assets/img/3d heart-01.webp",
+      "assets/img/3d heart-02.webp",
+      "assets/img/3d heart-03.webp"
     ],
     "allergyTags": [],
-    "isBestSeller": false,
+    "isBestSeller": true,
     "isSpecialCollection": false
   },
   {
@@ -485,9 +489,10 @@ const products = [
     "category": "Chocolate Cups",
     "flavor": "Dubai",
     "price": 14,
-    "image": "assets/img/hazelnut_bonbons.png",
+    "image": "assets/img/dubai-01.webp",
     "galleryImages": [
-      "assets/img/hazelnut_bonbons.png"
+      "assets/img/dubai-01.webp",
+      "assets/img/dubai-02.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
@@ -548,8 +553,8 @@ const products = [
     "translations": {
       "es": {
         "name": "Mendiants x6",
-        "shortDescription": "Seis mendiants de una única variedad a elección, combinando chocolate y toppings seleccionados.",
-        "longDescription": "La caja contiene seis unidades iguales. Chocolate caramelo o chocolate amargo y sal marina: con semillas de calabaza, almendras y sprinkles. Chocolate blanco y arándanos: con arándanos deshidratados, semillas de calabaza y sprinkles. Chocolate amargo, naranja y bourbon: con sabor a naranja y bourbon, decorado con naranja confitada. No se combinan variedades.",
+        "shortDescription": "Discos de chocolate artesanal con frutos secos y frutos rojos, pensados para disf rutar una deliciosa combinación de texturas y sabores.",
+        "longDescription": "Discos de chocolate artesanal con frutos secos y frutos rojos, pensados para disf rutar una deliciosa combinación de texturas y sabores.",
         "ingredients": "La información completa de ingredientes y alérgenos de este producto está pendiente de revisión comercial. Consultá a Montfrut antes de elegirlo si tenés alergias o restricciones alimentarias.",
         "flavorNotes": [
           "Caramelo",
@@ -560,8 +565,8 @@ const products = [
       },
       "en": {
         "name": "Mendiants x6",
-        "shortDescription": "Six mendiants in one variety of your choice, combining chocolate with selected toppings.",
-        "longDescription": "Each box contains six pieces of the same variety. Caramel chocolate or dark chocolate and sea salt: with pumpkin seeds, almonds, and sprinkles. White chocolate and blueberry: with dried blueberries, pumpkin seeds, and sprinkles. Dark chocolate, orange, and bourbon: with orange and bourbon flavor, decorated with candied orange. Varieties cannot be combined.",
+        "shortDescription": "Handcrafted chocolate discs with nuts and red berries, created to bring together a delicious combination of textures and flavors.",
+        "longDescription": "Handcrafted chocolate discs with nuts and red berries, created to bring together a delicious combination of textures and flavors.",
         "ingredients": "Complete ingredient and allergen information for this product is pending commercial review. Please consult Montfrut before choosing it if you have food allergies or dietary restrictions.",
         "flavorNotes": [
           "Caramel",
@@ -581,16 +586,18 @@ const products = [
       "Orange & Bourbon"
     ],
     "price": 25,
-    "image": "assets/img/mendiant-trio-03.png",
+    "image": "assets/img/mendiant-02bis.webp",
     "galleryImages": [
-      "assets/img/mendiant-trio-03.png",
-      "assets/img/mendiant-trio-02.png",
-      "assets/img/mendiant-trio-04.png"
+      "assets/img/mendiant-01.webp",
+      "assets/img/mendiant-02.webp",
+      "assets/img/mendiant-03.webp",
+      "assets/img/mendiant-04.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
     "isSpecialCollection": false
   },
+  //--Square Dubai Bar
   {
     "id": 109,
     "status": "available",
@@ -620,15 +627,16 @@ const products = [
     "category": "Chocolate Bars",
     "flavor": "Dubai",
     "price": 22,
-    "image": "assets/img/dark_chocolate_bar.png",
+    "image": "assets/img/dubai square-02.webp",
     "galleryImages": [
-      "assets/img/dark_chocolate_bar.png",
-      "assets/img/pistachio_bonbons.png"
+      "assets/img/dubai square-01.webp",
+      "assets/img/dubai square-02.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
     "isSpecialCollection": false
   },
+  //--White Chocolate & Strawberry 3D Bar
   {
     "id": 110,
     "status": "available",
@@ -662,10 +670,10 @@ const products = [
       "Strawberry"
     ],
     "price": 20,
-    "image": "assets/img/mendiant-trio-04.png",
+    "image": "assets/img/3dbar-03.webp",
     "galleryImages": [
-      "assets/img/mendiant-trio-04.png",
-      "assets/img/mendiant-trio-02.png"
+      "assets/img/3dbar-03.webp",
+      "assets/img/3dbar-04.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
@@ -700,15 +708,16 @@ const products = [
     "category": "Chocolate Bars",
     "flavor": "Dubai",
     "price": 24,
-    "image": "assets/img/pistachio_bonbons.png",
+    "image": "assets/img/heart dubai-01.webp",
     "galleryImages": [
-      "assets/img/pistachio_bonbons.png",
-      "assets/img/dark_chocolate_bar.png"
+      "assets/img/heart dubai-01.webp",
+      "assets/img/heart dubai-02.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
     "isSpecialCollection": false
   },
+  //--Dark Chocolate Bar with 3D Design
   {
     "id": 112,
     "status": "available",
@@ -736,10 +745,10 @@ const products = [
     "category": "Chocolate Bars",
     "flavor": "Dark Chocolate",
     "price": 20,
-    "image": "assets/img/dark_chocolate_bar.png",
+    "image": "assets/img/3dbar-02.webp",
     "galleryImages": [
-      "assets/img/dark_chocolate_bar.png",
-      "assets/img/classic_truffles.png"
+      "assets/img/3dbar-01.webp",
+      "assets/img/3dbar-02.webp"
     ],
     "allergyTags": [],
     "isBestSeller": false,
