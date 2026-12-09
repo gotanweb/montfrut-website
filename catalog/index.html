@@ -53,7 +53,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="./css/styles.css?v=2.8">
+  <link rel="stylesheet" href="./css/styles.css?v=2.9">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -84,84 +84,84 @@
         "position": 1,
         "name": "Barra Dubai Grande",
         "description": "Barra grande de chocolate amargo con relleno Dubai, ideal para disfrutar o compartir.",
-        "image": "https://montfrut.com/catalog/assets/img/dark_chocolate_bar.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai%20bar.webp"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Mendiant Trio x6",
         "description": "Selección de seis mendiants en tres variedades, decorados con una combinación de frutas, almendras, semillas y sprinkles.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-01.png"
+        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": "Bombones Dubai",
         "description": "Bombones de chocolate amargo con relleno Dubai, disponibles en cajas de 6, 9 o 12 unidades.",
-        "image": "https://montfrut.com/catalog/assets/img/hazelnut_bonbons.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai%20bombons-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 4,
         "name": "Barras con frutos",
         "description": "Barras de chocolate con una selección de frutos. Elegí entre frutos secos o frutas deshidratadas.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-03.png"
+        "image": "https://montfrut.com/catalog/assets/img/driedbar-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 5,
         "name": "Barra Dubai Mediana",
         "description": "Barra de chocolate amargo de 30 g con relleno Dubai, en una presentación individual.",
-        "image": "https://montfrut.com/catalog/assets/img/dark_chocolate_bar.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai%20bar%20medium-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 6,
         "name": "Corazones 3D x4",
         "description": "Cuatro corazones tridimensionales. Elegí entre corazones sólidos con sabor a fresa o corazones de chocolate amargo con relleno Dubai.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-02.png"
+        "image": "https://montfrut.com/catalog/assets/img/3d%20heart-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 7,
         "name": "Vasito relleno Dubai",
         "description": "Vasito de chocolate amargo con relleno Dubai, en una presentación de 130 g.",
-        "image": "https://montfrut.com/catalog/assets/img/hazelnut_bonbons.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 8,
         "name": "Mendiants x6",
-        "description": "Seis mendiants de una única variedad a elección, combinando chocolate y toppings seleccionados.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-03.png"
+        "description": "Discos de chocolate artesanal con frutos secos y frutos rojos, pensados para disf rutar una deliciosa combinación de texturas y sabores.",
+        "image": "https://montfrut.com/catalog/assets/img/mendiant-02bis.webp"
       },
       {
         "@type": "ListItem",
         "position": 9,
         "name": "Barra Dubai Cuadrada",
         "description": "Barra cuadrada de chocolate amargo con relleno Dubai.",
-        "image": "https://montfrut.com/catalog/assets/img/dark_chocolate_bar.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai%20square-02.webp"
       },
       {
         "@type": "ListItem",
         "position": 10,
         "name": "Barra 3D de Chocolate Blanco y Fresa",
         "description": "Barra sólida blanca decorada con corazones 3D de chocolate blanco y fresa.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-04.png"
+        "image": "https://montfrut.com/catalog/assets/img/3dbar-03.webp"
       },
       {
         "@type": "ListItem",
         "position": 11,
         "name": "Barra Corazón Dubai",
         "description": "Barra de chocolate amargo con forma de corazón y relleno Dubai.",
-        "image": "https://montfrut.com/catalog/assets/img/pistachio_bonbons.png"
+        "image": "https://montfrut.com/catalog/assets/img/heart%20dubai-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 12,
         "name": "Barra con Diseño 3D de Chocolate Amargo",
         "description": "Barra sólida de chocolate amargo decorada con diseños tridimensionales en relieve.",
-        "image": "https://montfrut.com/catalog/assets/img/dark_chocolate_bar.png"
+        "image": "https://montfrut.com/catalog/assets/img/3dbar-02.webp"
       }
     ]
   }
@@ -362,7 +362,13 @@
         <!-- Special Collection -->
         <div class="special-section" id="special-collection" aria-labelledby="special-heading" hidden>
           <div class="special-section__header">
-            <h2 class="special-section__label" id="special-heading" tabindex="-1">Colección especial</h2>
+            <div class="special-section__heading">
+              <h2 class="special-section__label" id="special-heading" tabindex="-1">Colección especial</h2>
+              <!-- Edit both occasion texts here, then run node catalog/generate.mjs. -->
+              <span class="special-section__occasion" data-catalog-dynamic>
+                <span lang="es">Navidad</span><span lang="en">Christmas</span>
+              </span>
+            </div>
             <div class="special-section__arrows">
               <button type="button" id="special-playback" class="carousel-arrow-btn carousel-playback-btn"
                 aria-controls="special-track" aria-label="Pausar la colección especial" hidden>Pausar</button>
@@ -745,7 +751,17 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-          <p>La información de ingredientes y alérgenos está pendiente de revisión. Consultá a Montfrut para obtener información verificada sobre un producto específico.</p>
+          <h4>Información sobre alérgenos y seguridad alimentaria</h4>
+          <p>En Montfrut nos preocupamos por la calidad y la seguridad de nuestros chocolates artesanales.</p>
+          <p>Según el producto, nuestras creaciones pueden contener <strong>leche y sus derivados, frutos secos (como pistachos y almendras), maní, coco, soja y trigo (gluten)</strong>. Algunas elaboraciones también incluyen frutas, frutos rojos y semillas.</p>
+          <p>Debido a que manipulamos diferentes ingredientes en un mismo espacio de elaboración, existe la posibilidad de contacto cruzado. <strong>No podemos garantizar que nuestros productos estén libres de trazas de alérgenos.</strong></p>
+          <p><strong>Si tenés una alergia grave a cualquiera de estos ingredientes, recomendamos evitar su consumo.</strong> Para consultas específicas sobre ingredientes o alergias alimentarias, contactá a Montfrut antes de realizar tu pedido.</p>
+          <h4>Precauciones adicionales</h4>
+          <ul>
+            <li>Los chocolates pequeños, frutos secos y elementos decorativos pueden representar un riesgo de atragantamiento para niños pequeños. Se recomienda la supervisión de un adulto.</li>
+            <li>Los productos de chocolate no son aptos para mascotas y deben mantenerse fuera de su alcance.</li>
+          </ul>
+          <p><em>Este aviso general no reemplaza la información específica de ingredientes y alérgenos de cada producto.</em></p>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-details" data-bs-dismiss="modal">Cerrar</button>
@@ -780,8 +796,8 @@
 
   <!-- Montfrut Scripts -->
   <script src="/catalog/js/products.js?v=2.6"></script>
-  <script src="/catalog/js/translations.js?v=2.7"></script>
-  <script src="/catalog/js/scripts.js?v=2.8"></script>
+  <script src="/catalog/js/translations.js?v=2.9"></script>
+  <script src="/catalog/js/scripts.js?v=2.9"></script>
 
   <script src="/links/assets/js/consent.js"></script>
   <script src="/catalog/js/analytics.js?v=1.0"></script>

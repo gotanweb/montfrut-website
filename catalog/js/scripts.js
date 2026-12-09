@@ -103,6 +103,8 @@ let activeCategories = [];
 let activeFlavors = [];
 let searchQuery = '';
 let sortOrder = 'featured';
+// CAT-UX-002: choose the featured product by stable ID; use null to disable it.
+const FEATURED_PRODUCT_ID = 101;
 
 
 /* --------------------------------------------------------------------------
@@ -1342,7 +1344,7 @@ function renderBestSellerCard(product) {
   const action = productSelectionAction(product);
   return `
     <div class="bestseller-card">
-      <div class="bestseller-card__badge">${catalogText('BEST SELLER')}</div>
+      ${product.isBestSeller ? `<div class="bestseller-card__badge">${catalogText('BEST SELLER')}</div>` : ''}
       <div class="bestseller-card__img-wrap">
         <img src="${product.image}" alt="${product.name}" loading="lazy">
       </div>
@@ -1352,11 +1354,11 @@ function renderBestSellerCard(product) {
         <div class="bestseller-card__tags">${allergyTagsHTML(product.allergyTags)}</div>
         ${availabilityHTML(product)}
         <div class="bestseller-card__price">${formatCatalogBasePrice(product)}</div>
-        <button class="btn-add-to-cart btn-add-to-cart--light" data-id="${product.id}" aria-label="${action.label}"${action.requiresOptions ? ' data-focus-options' : ''}${getAvailabilityMessage(product) ? ' disabled' : ''}>
+        <button class="btn-add-to-cart" data-id="${product.id}" aria-label="${action.label}"${action.requiresOptions ? ' data-focus-options' : ''}${getAvailabilityMessage(product) ? ' disabled' : ''}>
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
           ${action.text}
         </button>
-        <button class="btn-details btn-details--light mt-2" data-id="${product.id}" aria-label="${catalogText('View details for {name}', { name: product.name })}">${catalogText('Details')}</button>
+        <button class="btn-details mt-2" data-id="${product.id}" aria-label="${catalogText('View details for {name}', { name: product.name })}">${catalogText('Details')}</button>
       </div>
     </div>
   `;
@@ -1373,20 +1375,21 @@ function renderProductGrid() {
   const gridWrap = document.getElementById('catalog-grid-wrap');
   const noResults = document.getElementById('no-results');
   const bestSellerSlot = document.getElementById('bestseller-slot');
-  const bestSeller = bestSellerSlot ? filtered.find(p => p.isBestSeller) : null;
+  const featuredProduct = bestSellerSlot && FEATURED_PRODUCT_ID !== null
+    ? filtered.find(p => p.id === FEATURED_PRODUCT_ID) : null;
 
   // Remove old dynamic cards
   gridWrap.querySelectorAll('.product-card').forEach(el => el.remove());
 
-  // Best seller card
+  // The configured featured product appears only within the current results.
   if (bestSellerSlot) {
-    const shouldShow = Boolean(bestSeller);
-    bestSellerSlot.innerHTML = shouldShow ? renderBestSellerCard(bestSeller) : '';
+    const shouldShow = Boolean(featuredProduct);
+    bestSellerSlot.innerHTML = shouldShow ? renderBestSellerCard(featuredProduct) : '';
     bestSellerSlot.style.display = shouldShow ? '' : 'none';
   }
 
   // Exclude only the featured product; additional best sellers remain visible.
-  const regularProducts = filtered.filter(p => !bestSeller || p.id !== bestSeller.id);
+  const regularProducts = filtered.filter(p => !featuredProduct || p.id !== featuredProduct.id);
 
   if (filtered.length === 0) {
     noResults.classList.remove('d-none');
@@ -1416,6 +1419,9 @@ let carouselSuspended = false;
 const carouselMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function getVisibleSpecialItems() {
+  if (window.matchMedia('(min-width: 1200px)').matches) {
+    return Math.min(3, Math.max(1, products.filter(p => p.isSpecialCollection).length));
+  }
   if (window.matchMedia('(min-width: 992px)').matches) return 3;
   if (window.matchMedia('(min-width: 576px)').matches) return 2;
   return 1;
@@ -1426,6 +1432,7 @@ function renderSpecialCollection() {
   const specialProducts = products.filter(p => p.isSpecialCollection);
   const track = document.getElementById('special-track');
   if (!track) return;
+  track.style.setProperty('--special-visible-items', Math.min(3, Math.max(1, specialProducts.length)));
   const section = document.getElementById('special-collection');
   if (section) {
     section.hidden = specialProducts.length === 0;
@@ -1482,7 +1489,7 @@ function updateCarouselButtons(total) {
 
 function moveCarousel(direction) {
   const specialProducts = products.filter(p => p.isSpecialCollection);
-  const itemWidth = document.querySelector('.special-item')?.offsetWidth || 0;
+  const itemWidth = document.querySelector('.special-item')?.getBoundingClientRect().width || 0;
   const gap = parseFloat(getComputedStyle(document.getElementById('special-track')).columnGap) || 14;
   const visibleItems = getVisibleSpecialItems();
 

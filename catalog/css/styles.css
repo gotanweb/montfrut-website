@@ -959,6 +959,34 @@ a {
   gap: 0.5rem;
 }
 
+.special-section__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.special-section__heading .special-section__label {
+  margin-bottom: 0;
+}
+
+.special-section__occasion {
+  padding: 0.2rem 0.55rem;
+  border-radius: 50px;
+  background: var(--mint-aqua);
+  color: var(--midnight-blue);
+  font: 500 0.75rem var(--font-ui);
+}
+
+.special-section__occasion [lang] {
+  display: none;
+}
+
+html[lang="es"] .special-section__occasion [lang="es"],
+html[lang="en"] .special-section__occasion [lang="en"] {
+  display: inline;
+}
+
 .carousel-arrow-btn {
   width: 32px;
   height: 32px;
@@ -1202,21 +1230,21 @@ a {
    -------------------------------------------------------------------------- */
 
 .bestseller-card {
-  background: var(--color-bestseller);
+  background: var(--almond-cream);
   border-radius: var(--card-radius);
   padding: 1.5rem 1.25rem;
-  color: var(--almond-cream);
+  color: var(--midnight-blue);
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  box-shadow: 0 4px 24px rgba(193, 96, 58, 0.3);
+  box-shadow: var(--card-shadow);
   transition: box-shadow var(--transition-med), transform var(--transition-med);
   height: 100%;
 }
 
 .bestseller-card:hover {
-  box-shadow: 0 10px 36px rgba(193, 96, 58, 0.4);
+  box-shadow: var(--card-shadow-hover);
   transform: translateY(-3px);
 }
 
@@ -1258,14 +1286,14 @@ a {
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--midnight-blue);
   margin-bottom: 0;
   line-height: 1.2;
 }
 
 .bestseller-card__desc {
   font-size: 0.85rem;
-  color: rgba(254, 238, 213, 0.85);
+  color: var(--midnight-blue);
   line-height: 1.5;
 }
 
@@ -1276,9 +1304,9 @@ a {
 }
 
 .bestseller-card__tags .allergy-tag {
-  background: rgba(255, 255, 255, 0.15);
-  color: var(--almond-cream);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(252, 234, 198, 0.72);
+  color: var(--midnight-blue);
+  border-color: rgba(193, 147, 91, 0.2);
 }
 
 .bestseller-card__price {
@@ -1286,12 +1314,11 @@ a {
   font-variant-numeric: tabular-nums;
   font-size: 1.35rem;
   font-weight: 700;
-  color: var(--coral-blush);
+  color: var(--midnight-blue);
   align-self: flex-start;
   width: fit-content;
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
-  background: var(--blood-crimson);
+  padding: 0;
+  background: none;
 }
 
 /* Buttons inside bestseller */
@@ -2187,16 +2214,12 @@ body {
 
 .bestseller-card {
   min-height: 100%;
-  background:
-    linear-gradient(145deg, rgba(193, 91, 55, 0.94), rgba(170, 73, 47, 0.98)),
-    url('../../links/assets/img/bg-mobile.png');
-  background-size: cover;
-  border: 1px solid rgba(255, 238, 213, 0.28);
+  border: 1px solid var(--mint-aqua);
 }
 
 .bestseller-card__badge {
-  background: var(--vanilla-cream);
-  color: #8c3e2b;
+  background: var(--mint-aqua);
+  color: var(--midnight-blue);
   border: 0;
 }
 
@@ -2331,7 +2354,7 @@ body {
   }
 
   .catalog-grid-wrap {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.15rem;
   }
 
@@ -2340,7 +2363,68 @@ body {
   }
 }
 
-/* Desktop grid stays at 3 columns for consistent premium layout */
+/* CAT-UX-002: desktop columns, square photos and special collection sizing. */
+@media (min-width: 1200px) {
+  .catalog-grid-wrap {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .product-card__img-wrap,
+  .bestseller-card__img-wrap {
+    aspect-ratio: 1 / 1;
+    max-height: none;
+    flex-shrink: 0;
+  }
+
+  .product-card__img,
+  .bestseller-card__img-wrap img {
+    object-position: center;
+  }
+
+  .product-card__tags,
+  .bestseller-card__tags {
+    display: none;
+  }
+
+  .special-section__label {
+    font-size: 1.125rem;
+  }
+
+  #special-track {
+    width: 100%;
+  }
+
+  .special-item {
+    flex: 0 0 calc((100% + 0.85rem) / var(--special-visible-items, 3) - 0.85rem);
+    align-items: flex-start;
+    padding: 0.8rem;
+  }
+
+  .special-item__name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+  }
+
+  .special-item__desc {
+    display: block;
+    font-size: 0.8125rem;
+  }
+
+  .special-item__price {
+    font-size: 1rem;
+  }
+
+  .special-item__footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 1440px) {
+  .catalog-grid-wrap {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 
 /* --------------------------------------------------------------------------
    22. MOBILE/TABLET DENSITY TUNING

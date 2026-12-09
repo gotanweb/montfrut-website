@@ -53,7 +53,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="/catalog/css/styles.css?v=2.8">
+  <link rel="stylesheet" href="/catalog/css/styles.css?v=2.9">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -84,84 +84,84 @@
         "position": 1,
         "name": "Large Dubai Bar",
         "description": "Large dark chocolate bar with Dubai filling, ideal for enjoying or sharing.",
-        "image": "https://montfrut.com/catalog/assets/img/dark_chocolate_bar.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai%20bar.webp"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Mendiant Trio x6",
         "description": "A selection of six mendiants in three varieties, decorated with a combination of fruit, almonds, seeds, and sprinkles.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-01.png"
+        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": "Dubai Bonbons",
         "description": "Dark chocolate bonbons with Dubai filling, available in boxes of 6, 9, or 12 pieces.",
-        "image": "https://montfrut.com/catalog/assets/img/hazelnut_bonbons.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai%20bombons-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 4,
         "name": "Chocolate Bars with Toppings",
         "description": "Chocolate bars with your choice of nuts or dried fruit toppings.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-03.png"
+        "image": "https://montfrut.com/catalog/assets/img/driedbar-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 5,
         "name": "Medium Dubai Bar",
         "description": "A 30 g dark chocolate bar with Dubai filling, in an individual presentation.",
-        "image": "https://montfrut.com/catalog/assets/img/dark_chocolate_bar.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai%20bar%20medium-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 6,
         "name": "3D Hearts x4",
         "description": "Four 3D chocolate hearts. Choose solid strawberry-flavored hearts or dark chocolate hearts with Dubai filling.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-02.png"
+        "image": "https://montfrut.com/catalog/assets/img/3d%20heart-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 7,
         "name": "Dubai-Filled Chocolate Cup",
         "description": "A 130 g dark chocolate cup with Dubai filling.",
-        "image": "https://montfrut.com/catalog/assets/img/hazelnut_bonbons.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 8,
         "name": "Mendiants x6",
-        "description": "Six mendiants in one variety of your choice, combining chocolate with selected toppings.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-03.png"
+        "description": "Handcrafted chocolate discs with nuts and red berries, created to bring together a delicious combination of textures and flavors.",
+        "image": "https://montfrut.com/catalog/assets/img/mendiant-02bis.webp"
       },
       {
         "@type": "ListItem",
         "position": 9,
         "name": "Square Dubai Bar",
         "description": "Square dark chocolate bar with Dubai filling.",
-        "image": "https://montfrut.com/catalog/assets/img/dark_chocolate_bar.png"
+        "image": "https://montfrut.com/catalog/assets/img/dubai%20square-02.webp"
       },
       {
         "@type": "ListItem",
         "position": 10,
         "name": "White Chocolate & Strawberry 3D Bar",
         "description": "Solid white chocolate-style bar decorated with raised strawberry-flavored white chocolate hearts.",
-        "image": "https://montfrut.com/catalog/assets/img/mendiant-trio-04.png"
+        "image": "https://montfrut.com/catalog/assets/img/3dbar-03.webp"
       },
       {
         "@type": "ListItem",
         "position": 11,
         "name": "Heart-Shaped Dubai Bar",
         "description": "Heart-shaped dark chocolate bar with Dubai filling.",
-        "image": "https://montfrut.com/catalog/assets/img/pistachio_bonbons.png"
+        "image": "https://montfrut.com/catalog/assets/img/heart%20dubai-01.webp"
       },
       {
         "@type": "ListItem",
         "position": 12,
         "name": "Dark Chocolate Bar with 3D Design",
         "description": "Solid dark chocolate bar decorated with raised three-dimensional designs.",
-        "image": "https://montfrut.com/catalog/assets/img/dark_chocolate_bar.png"
+        "image": "https://montfrut.com/catalog/assets/img/3dbar-02.webp"
       }
     ]
   }
@@ -362,7 +362,13 @@
         <!-- Special Collection -->
         <div class="special-section" id="special-collection" aria-labelledby="special-heading" hidden>
           <div class="special-section__header">
-            <h2 class="special-section__label" id="special-heading" tabindex="-1">Special Collection</h2>
+            <div class="special-section__heading">
+              <h2 class="special-section__label" id="special-heading" tabindex="-1">Special Collection</h2>
+              <!-- Edit both occasion texts here, then run node catalog/generate.mjs. -->
+              <span class="special-section__occasion" data-catalog-dynamic>
+                <span lang="es">Navidad</span><span lang="en">Christmas</span>
+              </span>
+            </div>
             <div class="special-section__arrows">
               <button type="button" id="special-playback" class="carousel-arrow-btn carousel-playback-btn"
                 aria-controls="special-track" aria-label="Pause special collection" hidden>Pause</button>
@@ -745,7 +751,17 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <p>Ingredient and allergen information is pending review. Please contact Montfrut for verified information about a specific product.</p>
+          <h4>Allergy & Food Safety Information</h4>
+          <p>At Montfrut, we care about the quality and safety of our handcrafted chocolates.</p>
+          <p>Depending on the product, our creations may contain <strong>milk and dairy derivatives, tree nuts (such as pistachios and almonds), peanuts, coconut, soy, and wheat (gluten)</strong>. Some products also include fruit, berries, and seeds.</p>
+          <p>Because different ingredients are handled in a shared preparation environment, cross-contact may occur. <strong>We cannot guarantee that our products are free from traces of allergens.</strong></p>
+          <p><strong>If you have a severe allergy to any of these ingredients, we recommend avoiding our products.</strong> For specific ingredient or allergy-related questions, please contact Montfrut before ordering.</p>
+          <h4>Additional Precautions</h4>
+          <ul>
+            <li>Small chocolates, nuts, and decorative toppings may present a choking hazard for young children. Adult supervision is recommended.</li>
+            <li>Chocolate products are not suitable for pets and should always be kept out of their reach.</li>
+          </ul>
+          <p><em>This general notice does not replace product-specific ingredient and allergen information.</em></p>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-details" data-bs-dismiss="modal">Close</button>
@@ -780,8 +796,8 @@
 
   <!-- Montfrut Scripts -->
   <script src="/catalog/js/products.js?v=2.6"></script>
-  <script src="/catalog/js/translations.js?v=2.7"></script>
-  <script src="/catalog/js/scripts.js?v=2.8"></script>
+  <script src="/catalog/js/translations.js?v=2.9"></script>
+  <script src="/catalog/js/scripts.js?v=2.9"></script>
 
   <script src="/links/assets/js/consent.js"></script>
   <script src="/catalog/js/analytics.js?v=1.0"></script>
